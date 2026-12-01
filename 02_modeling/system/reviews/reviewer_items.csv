@@ -1,0 +1,149 @@
+review_date,plant,section,points,item
+2026-06-01,A,status,,Attention
+2026-06-01,B,status,,Attention
+2026-06-01,C,status,,Attention
+2026-06-01,ALL,data,,All 9 reports received
+2026-06-01,B,attention,motor_load_c01;motor_load_c02;motor_load_c03;motor_load_c04;slide_valve_c01;slide_valve_c02,Compressor rotation at 08:00: C-02 idled and C-01 came on; C-03 stepped up
+2026-06-01,B,attention,discharge_temp_c01;motor_load_c01;discharge_pres_c01,C-01 near its limits at start-up: discharge temp 185F; 96.9% FLA; 171 psig
+2026-06-01,B,sensor,suction_temp_c01,C-01 suction-temp sensor reads real values when loaded (review says it rails at -395F when off; not in the data: SC03)
+2026-06-01,B,healthy,engine_room_temp,Engine room held: avg 77.3F; peak 81.3F
+2026-06-01,B,watch,uf_1_ingr_freezer;uf_2_ingr_freezer,UF-1/UF-2 trending warmer: avg 17.8/11.7F; peaks 32.5/27.8F at 17:30
+2026-06-01,B,watch,uc_1_cook_room;uc_2_cook_room,Cook rooms late-evening peaks: UC-1 72.9F at 20:30; UC-2 70.0F
+2026-06-01,B,watch,uf_4_fin_goods_freez,UF-4 5-6F warmer than UF-3 (avg 5.1F; peak 11.6F)
+2026-06-01,B,healthy,uc_8_fin_goods_cooler;uc_9_fin_goods_cooler,Finished-goods coolers tight (34.2F)
+2026-06-01,B,healthy,sf_1_spiral_freezer_1;sf_2_spiral_freezer_2,Spirals pulled down on schedule
+2026-06-01,B,sensor,uc_7_boxing_and_dock,UC-7 Boxing & Dock reads -459.67F
+2026-06-01,A,attention,hpr_v1_level;v4_pump_op_pressure;v4_pressure;v4_liquid_level,HPR held positive (avg 14.3%) but pressure-cycle transients: V4 pump op 14.2 psig at 03:00; V4 pressure 19.4 psig
+2026-06-01,A,standing,hpr_v1_level,HPR receiver standing item: avg 14.3%; still below the 26% baseline of 5/26
+2026-06-01,A,attention,uc_1_engine_room,Engine room above setpoint: avg 75.6F; peak 78.2F at 22:00 (partly weather)
+2026-06-01,A,watch,uf_3_qfm;uf_4_qfm,UF-3/UF-4 climbed late in the day to 24.5/24.1F at 21:15 (18F setpoint)
+2026-06-01,A,watch,uc_6_ready_to_eat;uc_7_ready_to_eat;uc_3_4_pre_weigh,UC-6 39.9F; UC-7 37.9F; Pre-Weigh 40.7F above setpoints
+2026-06-01,C,attention,back_dock_temp,Back Dock 248.2F avg; 282.9F peak: real heat or failing sensor
+2026-06-01,C,attention,protein_room_front,Protein Room Front 50-61F from 11:00 to 17:00 (peak 60.9F)
+2026-06-01,C,watch,3_lane_chiller,3-Lane Chiller warmed to 52F at 23:15
+2026-06-01,C,watch,chicken_salad_area,Chicken Salad Area spikes 53.8F at 20:00 and 53.4F at 03:00
+2026-06-01,C,watch,bulk_cooler_1;bulk_cooler_2,Bulk Coolers at a higher baseline (37.9/37.8F)
+2026-06-01,C,healthy,preweigh_room_temp,Preweigh Room recovered (56.1F)
+2026-06-01,C,healthy,freezer,Freezer holding (-3.8F)
+2026-06-02,A,status,,Attention
+2026-06-02,B,status,,Watch
+2026-06-02,C,status,,Watch
+2026-06-02,ALL,data,,5 of 9 reports received (Plant B Compressor 1-4 missing)
+2026-06-02,A,attention,uc_3_4_pre_weigh,Pre-Weigh deteriorated: avg 43.7F; peak 54.7F at 02:45
+2026-06-02,A,attention,uf_3_qfm;uf_4_qfm,UF-3/UF-4 spiked to 40.2/39.6F at 02:45 (18F setpoint)
+2026-06-02,A,attention,v4_pump_op_pressure,V4 pump op pressure dropped to 8.8 psig at 08:00
+2026-06-02,A,watch,uc_6_ready_to_eat,UC-6 avg 40.2F; peak 45.3F at 03:45
+2026-06-02,A,standing,hpr_v1_level,HPR receiver standing item: avg 16.6%; below the 26% baseline
+2026-06-02,A,watch,hpr_v1_level,HPR low 3.2% at 10:30 (avg 16.6%)
+2026-06-02,A,healthy,uc_1_engine_room,Engine room near setpoint (75.3F)
+2026-06-02,A,healthy,uc_13_14_cooler;uc_15_16_cooler;uc_17_18_cooler;uc_19_20_cooler,Coolers within 0.6F of setpoint
+2026-06-02,B,attention,uf_1_ingr_freezer;uf_2_ingr_freezer,UF-1/UF-2 bigger earlier spike: 40.7/39.4F at 16:15; 20s F from 14:00 to 19:00
+2026-06-02,B,watch,uf_4_fin_goods_freez,UF-4 warmer than UF-3 (4.2 vs -1.7F)
+2026-06-02,B,watch,uc_1_cook_room;uc_2_cook_room,Cook rooms late-evening peak (71.8/69.3F at 18:00)
+2026-06-02,B,healthy,engine_room_temp,Engine room holds (77.5F)
+2026-06-02,B,healthy,uc_8_fin_goods_cooler;uc_9_fin_goods_cooler,Finished-goods coolers tight
+2026-06-02,B,healthy,sf_1_spiral_freezer_1;sf_2_spiral_freezer_2;uf_3_fin_goods_freez,Spirals cold; UF-3 good
+2026-06-02,B,sensor,uc_7_boxing_and_dock,UC-7 Boxing & Dock reads -459.67F
+2026-06-02,C,attention,back_dock_temp,Back Dock 238.9F avg; 254.3F peak: still extreme
+2026-06-02,C,attention,protein_room_front,Protein Room Front 50-62F for 9 hours; peak 63.3F at 11:15
+2026-06-02,C,watch,preweigh_room_temp,Preweigh Room overnight spike 74.0F at 03:00
+2026-06-02,C,watch,front_middle_cooler,Front Middle Cooler 43.1F at 12:30
+2026-06-02,C,watch,3_lane_chiller,3-Lane Chiller climbed to 49.3F at 22:00
+2026-06-02,C,healthy,protein_room_back;queso_area_temp_1;freezer,Protein Room Back; Queso Area 1; Freezer improved or holding
+2026-06-04,A,status,,Attention
+2026-06-04,B,status,,Watch
+2026-06-04,C,status,,Attention
+2026-06-04,ALL,data,,5 of 9 reports received (Plant B Compressor 2-4 and Valve Group missing; system reboot)
+2026-06-04,C,sensor,back_dock_temp,Back Dock recovered to plausible readings at 16:30
+2026-06-04,C,attention,protein_room_front,Protein Room Front worst day: 77.1F at 19:00; 70.7F at 09:00
+2026-06-04,C,watch,protein_room_back,Protein Room Back back up to 51.1F (peak 55.6F)
+2026-06-04,C,watch,preweigh_room_temp,Preweigh Room overnight spike 70.1F at 00:45
+2026-06-04,C,watch,3_lane_chiller,3-Lane Chiller warmer overnight (58.3F at 01:00)
+2026-06-04,C,healthy,bulk_cooler_1;bulk_cooler_2;freezer,Bulk Coolers improved; Freezer holding
+2026-06-04,A,standing,hpr_v1_level,HPR receiver standing item: avg 16.6%; low 8.6%; still below the 26% baseline
+2026-06-04,A,change,uf_3_qfm;uf_4_qfm,UF-3/UF-4 setpoint lowered 18F to 10F at 20:00
+2026-06-04,A,attention,uc_3_4_pre_weigh,Pre-Weigh avg 42.5F; peak 52.3F at 02:45
+2026-06-04,A,attention,uf_3_qfm;uf_4_qfm,UF-3/UF-4 02:45 spike to 34.3/34.0F
+2026-06-04,A,watch,uc_5_ready_to_eat,UC-5 overnight spike 42.8F at 02:30
+2026-06-04,A,watch,uc_6_ready_to_eat;uc_7_ready_to_eat,UC-6 avg 39.8F peak 44.2F; UC-7 peak 42.2F at 04:15
+2026-06-04,A,watch,v4_pump_op_pressure,V4 pump op pressure 5.78 psig at 08:15
+2026-06-04,A,healthy,uc_1_engine_room,Engine room steady (75.2F)
+2026-06-04,A,healthy,uc_13_14_cooler;uc_15_16_cooler;uc_17_18_cooler;uc_19_20_cooler;uc_23_24_cooler,Coolers within 0.5F of setpoint (UC-23/24 was 2.8F below its 38F setpoint)
+2026-06-04,B,healthy,motor_load_c01;suction_temp_c01,C-01 ran all day; suction temp reading correctly
+2026-06-04,B,watch,sf_2_spiral_freezer_2,SF-2 single reading 72.4F at 10:00 (likely reboot transient)
+2026-06-04,B,watch,uf_1_ingr_freezer;uf_2_ingr_freezer,UF-1/UF-2 multi-peak (30.8/29.4F at 08:30) but improved
+2026-06-04,B,watch,uc_1_cook_room;uc_2_cook_room,Cook rooms late-evening peak (74.9/74.4F)
+2026-06-04,B,healthy,uc_8_fin_goods_cooler;uc_9_fin_goods_cooler;uf_3_fin_goods_freez,Finished-goods coolers tight; UF-3 cold
+2026-06-04,B,sensor,uc_7_boxing_and_dock,UC-7 Boxing & Dock reads -459.67F
+2026-06-09,A,status,,Attention
+2026-06-09,B,status,,Attention
+2026-06-09,C,status,,Watch
+2026-06-09,ALL,data,,All 9 reports received (wrong: Plant B Valve Group is missing: SC01)
+2026-06-09,B,attention,motor_load_c01;motor_load_c02;motor_load_c03;slide_valve_c01;discharge_temp_c01,C-1 oil leak about 19:55: C-01 to 0% at 20:00; C-03 off; C-2 on at 21:17; B-1 at 21:25 (272 ppm; about 15 lb NH3)
+2026-06-09,B,attention,uc_1_cook_room;uc_2_cook_room;uc_3_filling_room;uc_4_filling_room;sf_1_spiral_freezer_1;sf_2_spiral_freezer_2;uc_8_fin_goods_cooler;uc_9_fin_goods_cooler,Warm event 21:00-22:00 across most rooms (UC-1 77.9F; UC-2 79.8F; spirals +12-14F; UC-8/9 41F)
+2026-06-09,B,attention,v_4_recirculator_pres;v_2_intercooler_pres;discharge_pressure,Pressure transients: V-4 28 psig at 21:19; V-2 50 psig at 21:17; discharge 130 psig
+2026-06-09,B,watch,motor_load_c02;discharge_temp_c02,C-2 start-up near 100% FLA (104.5% at 23:00); discharge temp to 186F
+2026-06-09,B,watch,uf_1_ingr_freezer;uf_2_ingr_freezer,UF-1 avg 21.4F (peak 35.1F at 17:45); UF-2 16.0F
+2026-06-09,B,watch,uc_10_ingred_cooler;uc_11_ingred_cooler,UC-10 41.8F at 21:15; UC-11 41.3F at 22:45
+2026-06-09,B,sensor,uc_7_boxing_and_dock,UC-7 Boxing & Dock reads -459.67F
+2026-06-09,A,attention,hpr_v1_level,HPR V1 0.0% from 09:00 to 13:00 during production
+2026-06-09,A,attention,discharge_pressure,Discharge pressure 154 to 96 to 77 psig (08:00-10:00); 'lowest reading' (true 15-min low 72.5 at 09:45)
+2026-06-09,A,attention,v2_pressure;v4_pressure;v4_pump_op_pressure;v2_liqui,V2 pressure 68.6 psig; V4 pressure 37.2 psig at 10:46 ('vs 9 psig avg': raw avg 12.9); V4 pump op 1.3 psig
+2026-06-09,A,attention,uc_5_ready_to_eat;uc_6_ready_to_eat;uc_7_ready_to_eat;uc_8_ready_to_eat;uc_9_10_cooler;uc_11_12_cooler;uc_13_14_cooler;uc_15_16_cooler;uc_17_18_cooler;uc_19_20_cooler,Every cooler warmed at 10:30 (UC-5 53.3F; UC-6 54.6F; UC-7 54.3F ...)
+2026-06-09,A,attention,hvac_1,HVAC-1 86.7F at 10:45
+2026-06-09,A,attention,uf_3_qfm;uf_4_qfm,UF-3/UF-4 02:45 spike grew to 49.3/48.4F
+2026-06-09,A,watch,uc_1_engine_room,Engine room avg 78.5F; peak 81.9F
+2026-06-09,A,watch,uc_3_4_pre_weigh,Pre-Weigh avg 44.8F; peak 54.4F
+2026-06-09,A,watch,uc_6_ready_to_eat;uc_7_ready_to_eat,UC-6 43.8F; UC-7 41.4F elevated
+2026-06-09,C,healthy,back_dock_temp,Back Dock reading reliably (51.6F)
+2026-06-09,C,attention,protein_room_front,Protein Room Front avg 58.0F; peak 70.1F; overnight 65-69F
+2026-06-09,C,watch,3_lane_chiller,3-Lane Chiller avg 52.9F; peak 62.5F
+2026-06-09,C,watch,freezer,Freezer avg 0.6F (peak 9.6F) vs -5F
+2026-06-09,C,watch,preweigh_room_temp,Preweigh overnight spike 71.6F
+2026-06-09,C,watch,ice_builder,Ice Builder peak 57.2F
+2026-06-09,C,healthy,bulk_cooler_1;bulk_cooler_2;queso_cup_chiller,Bulk Coolers steady; Queso Cup Chiller 36.9F
+2026-06-25,A,status,,Watch
+2026-06-25,B,status,,Watch
+2026-06-25,C,status,,Attention
+2026-06-25,ALL,data,,All 9 reports received
+2026-06-25,C,attention,protein_room_front,Protein Room Front peak 76.0F at 17:00; avg 59.8F
+2026-06-25,C,attention,queso_cup_chiller,Queso Cup Chiller new warmer baseline: avg 47.6F vs 37F
+2026-06-25,C,watch,preweigh_room_temp,Preweigh overnight spike 73.4F
+2026-06-25,C,watch,protein_room_back,Protein Room Back 53.0F
+2026-06-25,C,watch,blast_freezer_temp,Blast Freezer variable (-7.3 to 36.2F)
+2026-06-25,C,healthy,back_dock_temp;bulk_cooler_1;bulk_cooler_2;freezer,Back Dock; Bulk Coolers; Freezer fine
+2026-06-25,B,sensor,uc_4_filling_room,UC-4 Filling reads -459.67F (new dead sensor)
+2026-06-25,B,attention,uc_3_filling_room;uc_1_cook_room,UC-3 Filling 67.7F at 22:45 as setpoint went 55 to 45F; UC-1 77.9F
+2026-06-25,B,watch,uc_1_cook_room;uc_2_cook_room,Cook rooms 72.0/69.5F vs 47F setpoint (setpoint likely aspirational)
+2026-06-25,B,watch,uc_5_packing,UC-5 Packing 62.9F vs 55F setpoint
+2026-06-25,B,healthy,uf_1_ingr_freezer;uf_2_ingr_freezer,UF-1/UF-2 much improved
+2026-06-25,B,healthy,uc_8_fin_goods_cooler;uc_9_fin_goods_cooler;uc_11_ingred_cooler;uc_12_maint_shop;uc_6_boxing_and_dock,Coolers and rooms at setpoint
+2026-06-25,B,watch,engine_room_temp,Engine room 82.6F vs 74F setpoint (improving)
+2026-06-25,B,watch,motor_load_c03,C-3 sustained 92% FLA (peak 105%)
+2026-06-25,B,sensor,uc_7_boxing_and_dock,UC-7 Boxing & Dock reads -459.67F
+2026-06-25,A,healthy,hpr_v1_level;v2_pressure;v4_pressure;uc_1_engine_room,HPR 29.5%; V-2/V-4 normal; engine room near setpoint
+2026-06-25,A,watch,uc_3_4_pre_weigh,Pre-Weigh chronic: avg 43.4F; peak 53.9F
+2026-06-25,A,watch,uc_6_ready_to_eat,UC-6 chronic: avg 40.3F
+2026-06-25,A,watch,uc_26_c_temp_rm,UC-26 chronic: 42.5F vs 36F setpoint
+2026-06-25,A,watch,uf_3_qfm;uf_4_qfm,UF-3/UF-4 02:45 spike about 37F
+2026-06-25,A,healthy,uc_5_ready_to_eat;uc_8_ready_to_eat;uc_13_14_cooler;uc_15_16_cooler;uc_17_18_cooler;uc_19_20_cooler,Rooms at setpoint
+2026-06-30,A,status,,Attention
+2026-06-30,B,status,,Attention
+2026-06-30,C,status,,No data
+2026-06-30,ALL,data,,8 of 9 reports received (Plant C missing)
+2026-06-30,A,attention,uc_1_engine_room,Engine room 102.0F avg; 105.9F peak at 19:00 (ambient 88F)
+2026-06-30,A,attention,discharge_pressure,Discharge pressure avg 156.5 psig; peak 173.0 at 16:15
+2026-06-30,A,attention,uc_3_4_pre_weigh,Pre-Weigh chronic back: avg 43.6F; peak 53.8F
+2026-06-30,A,watch,uc_6_ready_to_eat;uc_7_ready_to_eat;uc_9_10_cooler;uc_11_12_cooler;uc_26_c_temp_rm,Rooms 1-2F warmer than 6/28
+2026-06-30,A,watch,v4_pump_op_pressure,V-4 pump pressure dip to 7.3 psig at 16:15
+2026-06-30,A,healthy,hpr_v1_level;uf_3_qfm;uf_4_qfm,HPR recovered (29.0%); QFM back to the normal 02:45 spike (37F)
+2026-06-30,A,healthy,uc_13_14_cooler;uc_15_16_cooler;uc_17_18_cooler;uc_19_20_cooler;uc_23_24_cooler;uc_25,Cooler bank within 1F
+2026-06-30,B,attention,motor_load_c01;motor_load_c03,Back on C-1 + C-3 running hard (76% / 95% FLA)
+2026-06-30,B,attention,engine_room_temp,Engine room regressed: 86.0F avg; peak 88.5F
+2026-06-30,B,attention,uc_1_cook_room;uc_2_cook_room,Cook rooms three 80F+ excursions (UC-1 84.7F at 18:00)
+2026-06-30,B,watch,discharge_pressure,Discharge pressure avg 163.9 psig; peak 173.7
+2026-06-30,B,watch,uf_1_ingr_freezer;uf_2_ingr_freezer,UF-1/UF-2 spikes to about 21F at 08:45
+2026-06-30,B,watch,uf_3_fin_goods_freez;uf_4_fin_goods_freez,UF-3/UF-4 8-hour cyclic spikes (to 7.9/12.4F)
+2026-06-30,B,watch,uc_10_ingred_cooler;uc_11_ingred_cooler,UC-10/UC-11 slightly warmer (37.1/35.9F)
+2026-06-30,B,healthy,uc_3_filling_room;uc_6_boxing_and_dock;uc_7_boxing_and_dock;sf_1_spiral_freezer_1;sf_2_spiral_freezer_2,At setpoint; UC-7 sensor recovered; spirals in range
+2026-06-30,B,sensor,uc_4_filling_room,UC-4 Filling reads -459.67F

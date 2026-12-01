@@ -1,4 +1,10 @@
-"""Step 6: score the alerts against the 26 known events (answer key used ONLY here)."""
+"""Step 6: score the alerts against the 26 known events (answer key used ONLY here).
+
+Alert families (see alert_utils.py): controller, setpoint and ammonia alerts are DETECTIONS and are scored as right
+or wrong against the answer key. Operations alerts (out-of-spec receipts, long dock-door openings) are facts read
+straight from the records; the answer key does not list them, so they are counted and reported separately instead
+of being called false alerts. Both views are printed. Data-health notices are not alerts and are not scored.
+"""
 import pandas as pd
 
 import config as cfg
@@ -13,12 +19,13 @@ SHOULD_ALERT = {  # event: (plant, points, start, end, target)
     "E05": ("A", ["uc_1_engine_room", "discharge_pressure"], "2026-06-30", "2026-06-30", "same day"),
     "E06": ("A", ["uc_1_engine_room"], "2026-08-09", "2026-08-26", ""),
     "E09": ("A", ["uc_9_10_cooler"], "2026-07-06", "2026-09-30", ""),
-    "E10": ("A", ["hpr_v1_level"], "2026-08-01", "2026-09-30", ""),
+    "E10": ("A", ["hpr_v1_level", "GD-A-04"], "2026-08-01", "2026-09-30", ""),   # answer key names detector GD-A-04
     "E11": ("A", ["uc_3_4_pre_weigh"], "2026-04-01", "2026-09-30", "standing item"),
     "E14": ("B", ALL, "2026-08-19", "2026-08-20", "same day"),
     "E16": ("B", ["motor_load_c01", "oil_pump_pres_c01", "oil_temp_c01", "oil_sep_temp_c01"], "2026-07-08", "2026-09-30", "weak"),
     "E17": ("B", ["sf_1_spiral_freezer_1"], "2026-09-14", "2026-09-30", ""),
     "E18": ("B", ["motor_load_c03"], "2026-09-18", "2026-09-30", "weak"),
+    "E20": ("B", [f"GD-B-0{i}" for i in range(1, 7)], "2026-08-29", "2026-09-30", "same day"),  # calibration overdue (rule A6)
     "E23": ("C", ["queso_cup_chiller"], "2026-06-25", "2026-07-22", ""),
     "E24": ("C", ["protein_room_front"], "2026-06-01", "2026-08-05", ""),
     "E25": ("C", ["freezer"], "2026-08-01", "2026-09-30", ""),
@@ -35,22 +42,37 @@ SHOULD_NOT = {
 }
 
 
+EXTRA = ["alerts_ammonia.csv", "alerts_setpoint.csv", "alerts_ops.csv",   # Phase 1 rule modules
+         "alerts_compressor.csv"]                                          # v3.2: compressor health (Phase 3 model 1)
+# Statuses that notify someone. "getting worse" re-notifies an open issue whose rate clearly rose (ammonia A4/A5).
+NOTIFY = ["new", "getting worse"]
+COLS = ["plant_code", "date", "end_date", "level", "rules", "points", "status", "family", "start_hour"]
+
+
 def load_alerts():
     ev = pd.read_csv(cfg.OUT / "alerts_events.csv")
     ev["end_date"] = pd.to_datetime(ev["end"]).dt.strftime("%Y-%m-%d")
+    ev["start_hour"] = pd.to_datetime(ev["start"]).dt.hour
     sl = pd.read_csv(cfg.OUT / "alerts_slow.csv")
-    sl = sl.rename(columns={"point_id": "points", "rule": "rules", "start": "date", "end": "end_date"})
-    al = pd.concat([ev[["plant_code", "date", "end_date", "level", "rules", "points", "status"]],
-                    sl[["plant_code", "date", "end_date", "level", "rules", "points", "status"]]], ignore_index=True)
+    sl = sl.rename(columns={"point_id": "points", "rule": "rules", "start": "date", "end": "end_date"}).assign(start_hour=0)
+    parts = [ev.assign(family="controller")[COLS], sl.assign(family="controller")[COLS]]
+    for f in EXTRA:
+        if (cfg.OUT / f).exists():
+            x = pd.read_csv(cfg.OUT / f)
+            if len(x): parts.append(x.rename(columns={"rule": "rules"}).assign(start_hour=pd.to_datetime(x.start).dt.hour)[COLS])
+    al = pd.concat(parts, ignore_index=True)
     al["points"] = al["points"].fillna("")
-    al["start_hour"] = pd.to_datetime(ev["start"]).dt.hour.reindex(al.index).fillna(0)
     return al
+
+
+SLOW_RULES = "drift|peak_|comp_health"   # daily rules that make multi-day episodes
 
 
 def matches(al, plant, pts, s, e):
     hit = (al.plant_code == plant) & (al.date <= e) & (al.end_date >= s)
-    if pts == ALL:   # sudden whole-plant events: only same-period hourly events count, not long slow episodes
-        hit &= ~al.rules.str.contains("drift|peak_")
+    if pts == ALL:   # sudden whole-plant events: only same-period hourly controller events count, not long slow
+        # episodes and not records-based alerts (a delivery or a detector calibration is not a whole-plant event)
+        hit &= ~al.rules.str.contains(SLOW_RULES) & al.family.eq("controller")
     if pts != ALL:
         hit &= al.points.apply(lambda x: bool(set(x.split(",")) & set(pts)))
     return hit
@@ -73,21 +95,28 @@ def score(al):
     caught = pd.DataFrame(rows)
     bad = []
     for eid, (p, pts, s, e) in SHOULD_NOT.items():
-        hit = matches(al, p, pts, s, e) & (al.status == "new")
+        hit = matches(al, p, pts, s, e) & al.status.isin(NOTIFY)
         if eid == "E08":   # the data gap starts at 14:00; earlier alerts that day are unrelated
             hit &= al.start_hour.ge(14)
         if eid == "E19":  # compressor trips on the real fault days are correct, not E19 violations
             hit &= ~al.date.isin(["2026-06-09", "2026-08-19", "2026-08-20"])
         bad.append({"event": eid, "plant": p, "wrong_alerts": int(hit.sum())})
     quiet = pd.DataFrame(bad)
-    # False alerts: new alerts (not explained, not standing) that match no real event.
-    fa = al[(al.status == "new") & ~al.matched]
-    weeks = {"July-September (simulated)": (fa.date >= "2026-07-01", 92 / 7), "June (real days)": (fa.date.str.startswith("2026-06"), None)}
+    # False alerts: notifying detection alerts (not explained, not standing) that match no real event.
+    notify = al.status.isin(NOTIFY)
+    fa = al[notify & ~al.matched & al.family.ne("operations")]
+    ops = al[notify & al.family.eq("operations")]          # operations exceptions: facts, never "false"
+    weeks = 92 / 7
     fal = []
     for p in cfg.PLANTS:
-        test = fa[(fa.plant_code == p) & (fa.date >= "2026-07-01")]
-        fal.append({"plant": p, "false_alerts_jul_sep": len(test), "per_week": round(len(test) / (92 / 7), 1),
-                    "false_alerts_june_real": int(((fa.plant_code == p) & fa.date.str.startswith("2026-06")).sum())})
+        jul_sep = al.date >= "2026-07-01"
+        test, june = fa[(fa.plant_code == p) & (fa.date >= "2026-07-01")], fa[(fa.plant_code == p) & fa.date.str.startswith("2026-06")]
+        otest = ops[(ops.plant_code == p) & (ops.date >= "2026-07-01")]
+        total = al[notify & jul_sep & (al.plant_code == p)]
+        fal.append({"plant": p, "false_alerts_jul_sep": len(test), "per_week": round(len(test) / weeks, 1),
+                    "false_alerts_june_real": len(june),
+                    "ops_exceptions_jul_sep": len(otest), "ops_exceptions_per_week": round(len(otest) / weeks, 1),
+                    "total_alerts_jul_sep": len(total), "total_alerts_per_week": round(len(total) / weeks, 1)})
     return caught, quiet, pd.DataFrame(fal), fa
 
 
@@ -98,7 +127,16 @@ if __name__ == "__main__":
     print("SHOULD ALERT"); print(caught.to_string(index=False))
     print(f"\ncaught {caught.caught.sum()}/{len(caught)} | targets met {caught.target_met.sum()}/{len(caught)}")
     print("\nSHOULD NOT ALERT"); print(quiet.to_string(index=False))
-    print("\nFALSE ALERTS"); print(fal.to_string(index=False))
+    print("\nFALSE ALERTS (detections only) | OPERATIONS EXCEPTIONS (grouped receipt/dock alerts, never false) | TOTAL ALERTS (everything that notifies)")
+    print(fal.to_string(index=False))
     print("\nfalse alerts by rule (Jul-Sep):"); print(fa[fa.date >= "2026-07-01"].groupby(["plant_code", "rules"]).size().sort_values(ascending=False).head(15).to_string())
     caught.to_csv(cfg.OUT / "score_should_alert.csv", index=False); quiet.to_csv(cfg.OUT / "score_should_not.csv", index=False)
     fal.to_csv(cfg.OUT / "score_false_alerts.csv", index=False)
+    # How many alerts each rule raises (all alerts, by plant and period; "new" = would page someone).
+    rc = al.assign(rule=al.rules.str.split(","), period=al.date.map(lambda d: "Apr-May" if d < "2026-06-01" else "June (real)" if d < "2026-07-01" else "Jul-Sep"))
+    rc = rc.explode("rule")
+    counts = rc.groupby(["family", "rule"]).agg(total=("plant_code", "size"), new=("status", lambda s: int((s == "new").sum())),
+                                                A=("plant_code", lambda s: int((s == "A").sum())), B=("plant_code", lambda s: int((s == "B").sum())),
+                                                C=("plant_code", lambda s: int((s == "C").sum()))).reset_index()
+    counts.to_csv(cfg.OUT / "score_rule_counts.csv", index=False)
+    print("\nALERTS PER RULE (all periods)"); print(counts.to_string(index=False))

@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cold Chain Intelligence: morning console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F6F8;--surface:#FFFFFF;--ink:#14232E;--muted:#5B6B76;--rule:#D5DEE4;--soft:#EAF0F3;
+--crit:#C1121F;--att:#C96A12;--watch:#2F6FB0;--ok:#2A8C6A;--band:#2F6FB022;--focus:#2F6FB0;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1A21;--surface:#16242D;--ink:#E6EEF2;--muted:#9AABB6;--rule:#2A3B46;--soft:#1C2E39;
+--crit:#F2545B;--att:#F0A04B;--watch:#6EA8E0;--ok:#4CC49A;--band:#6EA8E026;--focus:#6EA8E0;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--rule);background:var(--surface);position:sticky;top:0;z-index:5}
+h1{font-size:18px;margin:0;font-weight:600}h1 small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.datebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.datebar select,.btn{border:1px solid var(--rule);background:var(--surface);border-radius:6px;padding:6px 10px;cursor:pointer}
+.btn:hover{background:var(--soft)}.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}.btn.small{padding:3px 8px;font-size:13px}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:4px;border:1px solid var(--rule);color:var(--muted)}
+.tag.real{color:var(--ok);border-color:var(--ok)}
+nav{display:flex;gap:4px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--rule);overflow-x:auto}
+nav button{border:0;background:none;padding:10px 12px;border-bottom:3px solid transparent;cursor:pointer;color:var(--muted);white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:20px 24px 60px}
+h2{font-size:20px;margin:4px 0 14px;font-weight:600}h3{font-size:15px;margin:18px 0 8px;font-weight:600}
+.lvl{font-weight:600}.lvl.Critical{color:var(--crit)}.lvl.Attention{color:var(--att)}.lvl.Watch{color:var(--watch)}.lvl.Healthy{color:var(--ok)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.dot.Critical{background:var(--crit)}.dot.Attention{background:var(--att)}.dot.Watch{background:var(--watch)}.dot.Healthy{background:var(--ok)}
+.plantrow{display:grid;grid-template-columns:180px 1fr 220px;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--rule)}
+.plantrow .name{font-weight:600;font-size:16px}.plantrow .meta{color:var(--muted);font-size:13px}
+.strip{position:relative;height:34px;background:var(--soft);border-radius:4px}
+.strip .blk{position:absolute;top:4px;bottom:4px;border-radius:3px;cursor:pointer;border:0}
+.strip .blk.Critical{background:var(--crit)}.strip .blk.Attention{background:var(--att)}.strip .blk.Watch{background:var(--watch)}
+.strip .blk.quiet{background:transparent;border:1.5px dashed var(--muted);cursor:pointer}
+.hours{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:2px}
+.list{border-top:1px solid var(--rule)}.item{display:grid;grid-template-columns:110px 90px 1fr auto;gap:12px;padding:10px 4px;border-bottom:1px solid var(--rule);cursor:pointer;align-items:baseline}
+.item:hover,.item.sel{background:var(--soft)}.item .t{color:var(--muted);font-size:13px}
+.split{display:grid;grid-template-columns:minmax(300px,1fr) minmax(360px,1.2fr);gap:24px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:16px 18px}
+.panel p{margin:6px 0}.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:14px}.kv dt{color:var(--muted)}.kv dd{margin:0}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule)}th{color:var(--muted);font-weight:500}
+td.num,th.num{text-align:right}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chart svg{width:100%;max-width:760px;height:auto;display:block}.legend{font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.review p{max-width:75ch}.review h3{margin-top:20px}.note{color:var(--muted);font-size:13px}
+.empty{color:var(--muted);padding:16px 0}.status{font-size:13px;color:var(--muted)}
+.sensorgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.sensor{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;cursor:pointer;text-align:left}
+.sensor:hover{border-color:var(--muted)}.sensor .nm{font-size:13px;font-weight:600}.sensor .rd{font-size:12px;color:var(--muted)}
+.err{border:1px solid var(--crit);color:var(--crit);border-radius:8px;padding:14px;margin:20px 0}
+@media (max-width:820px){.plantrow{grid-template-columns:1fr}.split{grid-template-columns:1fr}.item{grid-template-columns:90px 1fr;}.item .who{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cold Chain Intelligence<small>Morning console for Plants A, B and C</small></h1>
+  <div class="datebar" role="group" aria-label="Choose a morning">
+    <button class="btn" id="prev" aria-label="Previous day">Previous</button>
+    <select id="day" aria-label="Morning to review"></select>
+    <button class="btn" id="next" aria-label="Next day">Next</button>
+    <span id="realtag"></span>
+    <select id="jump" aria-label="Replay a known event"><option value="">Replay a known event</option>
+      <option value="2026-06-02">June 2: freezer spike grows (real)</option><option value="2026-06-09">June 9: receiver empty, compressor leak (real)</option>
+      <option value="2026-06-30">June 30: engine room heat (real)</option><option value="2026-08-19">Aug 19: power blip, Plant B</option>
+      <option value="2026-09-16">Sep 16: freezer spike returns</option></select>
+  </div>
+</header>
+<nav role="tablist" aria-label="Sections">
+  <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+  <button role="tab" data-tab="alerts" aria-selected="false">Alerts</button>
+  <button role="tab" data-tab="plants" aria-selected="false">Plants</button>
+  <button role="tab" data-tab="review" aria-selected="false">Daily review</button>
+  <button role="tab" data-tab="health" aria-selected="false">Data health</button>
+</nav>
+<main id="main"><p class="empty">Loading the morning data…</p></main>
+<script>
+const LV = {Critical:3, Attention:2, Watch:1, Healthy:0};
+const UNIT = {degF:"°F", pct_level:"%", psig:" psig", psid:" psid", pct_open:"% open", pct_FLA:"% load"};
+const ROLE = {cold_room:"Cold rooms", freezer:"Freezers", engine:"Engine room", system:"Receiver, vessels and pressures", room_other:"Production rooms and chillers", context:"Outdoor and docks"};
+const STATUS_TEXT = {"new":"Needs action","standing item":"Standing item","explained: sanitation window":"Explained: sanitation","explained: receiving":"Explained: delivery","explained: planned controller work":"Explained: planned work"};
+const state = {days:[], day:null, data:null, tab:"overview", sel:null, plant:"A", sensor:null, acts:{}, filter:{plant:"all", show:"new"}};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = (v,u) => v==null ? "–" : `${Number(v).toFixed(1)}${UNIT[u]||""}`;
+const hourOf = t => { const m = /(\d\d):(\d\d)$/.exec(t||""); return m ? +m[1] + (+m[2])/60 : 0; };
+const prettyDate = d => new Date(d+"T12:00:00").toLocaleDateString("en-US",{weekday:"long", month:"long", day:"numeric", year:"numeric"});
+
+async function load(){
+  try{
+    state.days = await (await fetch("data/days.json")).json();
+  }catch(e){
+    $("#main").innerHTML = `<div class="err"><b>The data could not be loaded.</b><p>Open this page through a local web server, not by double-clicking the file. In a terminal: <br><code>cd 02_modeling/system/app</code> then <code>python -m http.server 8000</code>, and open <code>http://localhost:8000</code>.</p></div>`; return;
+  }
+  const sel = $("#day");
+  sel.innerHTML = state.days.map(d => `<option value="${d.date}">${d.date}${d.real?" (real)":""}${d.counts.Critical?"  ·  Critical":""}</option>`).join("");
+  const start = location.hash.slice(1) || "2026-06-09";
+  await go(state.days.some(d=>d.date===start) ? start : state.days[0].date);
+}
+async function go(day){
+  state.day = day; state.sel = null; state.sensor = null; $("#day").value = day; location.hash = day;
+  $("#realtag").innerHTML = state.days.find(d=>d.date===day)?.real ? `<span class="tag real">Real data</span>` : `<span class="tag">Simulated by the client</span>`;
+  state.data = await (await fetch(`data/days/${day}.json`)).json();
+  render();
+}
+function shift(n){ const i = state.days.findIndex(d=>d.date===state.day); const j = Math.min(Math.max(i+n,0), state.days.length-1); go(state.days[j].date); }
+
+function actionable(){ return state.data.alerts.filter(a => a.status==="new"); }
+function plantAlerts(p, all){ return state.data.alerts.filter(a => a.plant===`Plant ${p}` && (all || a.status==="new")); }
+function actState(a){ return state.acts[a.exception_id] || {status:"new"}; }
+
+function render(){
+  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab===state.tab));
+  const v = {overview, alerts, plants, review, health}[state.tab]();
+  $("#main").innerHTML = v; wire();
+}
+
+/* ---------- Overview ---------- */
+function overview(){
+  const d = state.data, act = actionable();
+  const top = act.filter(a => a.level!=="Watch").sort((a,b)=>LV[b.level]-LV[a.level]);
+  const newSlow = d.slow.filter(s => s.new_today);
+  return `<h2>${prettyDate(d.date)}</h2>
+  <p class="note">Each strip shows the 24 hours of that day. Filled blocks need action; dashed blocks were explained or are standing items. Select a block to open it.</p>
+  ${["A","B","C"].map(p => {
+    const P = d.plants[p], pa = plantAlerts(p, true), n = plantAlerts(p).length, r = P.reports;
+    return `<div class="plantrow"><div><div class="name"><span class="dot ${P.status}"></span>${P.name}</div><div class="lvl ${P.status}">${P.status}</div></div>
+    <div><div class="strip" aria-label="${P.name} alerts by hour">${pa.map(a => { const s = hourOf(a.start), e = a.end.includes(" ")?24:Math.max(hourOf(a.end)+1, s+0.6);
+      return `<button class="blk ${a.status==="new"?a.level:"quiet"}" style="left:${s/24*100}%;width:${(e-s)/24*100}%" data-open="${esc(a.exception_id)}" title="${esc(a.start+" "+a.title)}" aria-label="${esc(a.level+": "+a.title+" at "+a.start)}"></button>`;}).join("")}</div>
+    <div class="hours"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div></div>
+    <div class="meta">${n===0?"No alerts need action":`${n} alert${n===1?" needs":"s need"} action`}<br>${r.received} of ${r.expected} report${r.expected===1?"":"s"} received${r.missing.length?`<br>Missing: ${esc(r.missing.join(", "))}`:""}</div></div>`;}).join("")}
+  <h3>Needs action now</h3>
+  ${top.length ? `<div class="list">${top.map(itemRow).join("")}</div>` : `<p class="empty">No Critical or Attention alerts this morning.</p>`}
+  <h3>Slow problems that started today</h3>
+  ${newSlow.length ? `<table><tr><th>Plant</th><th>Sensor</th><th>What we see</th><th>Next step</th></tr>${newSlow.map(s => `<tr><td>${s.plant}</td><td>${esc(s.name)}</td><td>${esc(s.detail)}${s.days_to_41F!=null&&s.days_to_41F>0?`; about ${s.days_to_41F} days to 41°F at this pace`:""}</td><td>${esc(s.what_to_check)}</td></tr>`).join("")}</table>` : `<p class="empty">None started today. ${d.slow.length} slow problem${d.slow.length===1?" is":"s are"} still being watched (see Daily review).</p>`}`;
+}
+function itemRow(a){
+  const st = actState(a).status;
+  return `<div class="item ${state.sel===a.exception_id?"sel":""}" data-open="${esc(a.exception_id)}" tabindex="0" role="button" aria-label="${esc(a.level+" "+a.title)}">
+   <span><span class="dot ${a.level}"></span><span class="lvl ${a.level}">${a.level}</span></span><span class="t">${a.plant.replace("Plant ","Plant ")} ${a.start}</span>
+   <span>${esc(a.title)}<br><span class="t">${esc(a.evidence)}</span></span><span class="t who">${st==="new"?esc(STATUS_TEXT[a.status]||a.status):st==="acknowledged"?"Acknowledged":"Resolved"}</span></div>`;
+}
+
+/* ---------- Alerts ---------- */
+function alerts(){
+  const f = state.filter, d = state.data;
+  let list = d.alerts.filter(a => (f.plant==="all"||a.plant===`Plant ${f.plant}`) && (f.show==="all"||a.status==="new"));
+  list.sort((a,b) => LV[b.level]-LV[a.level] || a.start.localeCompare(b.start));
+  const a = d.alerts.find(x => x.exception_id===state.sel) || list[0];
+  if (a) state.sel = a.exception_id;
+  return `<h2>Alerts for ${prettyDate(d.date)}</h2>
+  <div class="filters"><select data-f="plant" aria-label="Plant"><option value="all">All plants</option>${["A","B","C"].map(p=>`<option value="${p}" ${f.plant===p?"selected":""}>Plant ${p}</option>`).join("")}</select>
+  <select data-f="show" aria-label="Which alerts"><option value="new" ${f.show==="new"?"selected":""}>Need action</option><option value="all" ${f.show==="all"?"selected":""}>All, including explained and standing</option></select></div>
+  <div class="split"><div class="list">${list.length?list.map(itemRow).join(""):`<p class="empty">No alerts match. Switch to "All" to see explained and standing items.</p>`}</div>
+  <div>${a?detail(a):""}</div></div>`;
+}
+function detail(a){
+  const st = actState(a), lead = a.readings[0];
+  const sensor = lead && state.data.plants[a.plant.slice(-1)].sensors.find(s => s.id===lead.sensor);
+  return `<div class="panel"><div class="lvl ${a.level}"><span class="dot ${a.level}"></span>${a.level}</div>
+   <h3 style="margin-top:4px">${esc(a.title)}</h3><p>${esc(a.evidence)}</p>
+   ${sensor?`<div class="chart">${chart(sensor, {from:hourOf(a.start), to:a.end.includes(" ")?23:hourOf(a.end)})}</div>`:""}
+   <dl class="kv"><dt>Plant and time</dt><dd>${a.plant}, ${a.start} to ${a.end}</dd><dt>What to check</dt><dd>${esc(a.what_to_check)}</dd>
+   <dt>Who acts</dt><dd>${esc(a.owner_role.replace(/_/g," "))}</dd><dt>Respond</dt><dd>${esc(a.respond)}</dd><dt>Status</dt><dd>${esc(STATUS_TEXT[a.status]||a.status)}${st.status!=="new"?`, ${st.status} ${st.by?`by ${esc(st.by)}`:""}`:""}</dd></dl>
+   ${a.rule==="comp_trip"?`<h3>Compressors at the trip</h3><table><tr><th>Compressor</th><th class="num">An hour before</th><th class="num">At ${a.start}</th><th></th></tr>
+   ${a.readings.map(r=>`<tr><td>${esc(r.name)}</td><td class="num">${fmt(r.before,r.unit)}</td><td class="num">${fmt(r.value,r.unit)}</td><td>${r.stopped?`<span class="lvl Critical">Stopped</span>`:""}</td></tr>`).join("")}</table>`:
+   a.readings.length?`<h3>Readings behind this alert</h3><table><tr><th>Sensor</th><th>Time</th><th class="num">Reading</th><th class="num">Expected</th><th class="num">How unusual</th></tr>
+   ${a.readings.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.time)}</td><td class="num">${fmt(r.value,r.unit)}</td><td class="num">${fmt(r.expected,r.unit)}</td><td class="num">${r.z>0?"+":""}${r.z}</td></tr>`).join("")}</table>
+   <p class="note">"How unusual" is the robust z-score: how many normal spreads the reading is from what that sensor usually reads at that hour.</p>`:""}
+   ${a.status==="new"?`<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+     ${st.status==="new"?`<button class="btn primary" data-act="acknowledged">Acknowledge</button>`:""}${st.status!=="resolved"?`<button class="btn" data-act="resolved">Resolve</button>`:`<span class="status">Resolved in this demo session</span>`}</div>
+     <p class="note">Demo: actions are kept in this browser tab only. On Contextual they will update the exception record.</p>`:""}</div>`;
+}
+
+/* ---------- Plants ---------- */
+function plants(){
+  const P = state.data.plants[state.plant];
+  const by = {}; P.sensors.forEach(s => (by[s.role] ||= []).push(s));
+  const s = state.sensor && P.sensors.find(x=>x.id===state.sensor);
+  return `<h2>${P.name} sensors</h2><div class="filters">${["A","B","C"].map(p=>`<button class="btn ${state.plant===p?"primary":""}" data-plant="${p}">Plant ${p}</button>`).join("")}</div>
+  ${s?`<div class="panel" style="margin-bottom:16px"><h3 style="margin-top:0">${esc(s.name)}</h3><div class="chart">${chart(s,{tomorrow:true})}</div>
+   <p class="note">Today: reading and expected band. After midnight: tomorrow's forecast (dashed) and the range it expects 8 hours in 10 to fall in (shaded amber, P10-P90).</p></div>`:`<p class="note">Select a sensor to see today's readings against its expected band, and tomorrow's forecast.</p>`}
+  ${Object.keys(ROLE).filter(r=>by[r]).map(r => `<h3>${ROLE[r]}</h3><div class="sensorgrid">${by[r].map(x => {
+    const zs = x.z.filter(v=>v!=null), worst = zs.length?Math.max(...zs.map(Math.abs)):null, last = [...x.values].reverse().find(v=>v!=null);
+    const lvl = x.fault?"fault":worst!=null&&worst>3.5?"off":"ok";
+    return `<button class="sensor" data-sensor="${x.id}"><div class="nm">${esc(x.name)}</div><div class="rd">${x.fault?"Sensor fault today":`Last ${fmt(last,x.unit)}${lvl==="off"?" · off normal today":""}`}</div>${spark(x)}</button>`;}).join("")}</div>`).join("")}`;
+}
+
+/* ---------- Daily review (built only from the numbers in the alerts) ---------- */
+function review(){
+  const d = state.data, act = actionable(), stand = d.alerts.filter(a=>a.status==="standing item"), expl = d.alerts.filter(a=>a.status.startsWith("explained"));
+  const lv = l => act.filter(a=>a.level===l);
+  const missing = ["A","B","C"].flatMap(p => d.plants[p].reports.missing.map(m => `Plant ${p}: ${m}`));
+  const plantText = p => { const pa = plantAlerts(p); return pa.length ? pa.sort((a,b)=>LV[b.level]-LV[a.level]).map(a => `<li><span class="lvl ${a.level}">${a.level}</span>, ${a.start}: ${esc(a.evidence)}</li>`).join("") : "<li>No alerts needing action.</li>"; };
+  return `<div class="review"><h2>Daily refrigeration review, ${prettyDate(d.date)}</h2>
+  <p class="note">Draft built only from the checked alert numbers below. On Contextual, the AI will rewrite it in plain language from the same numbers.</p>
+  <h3>1. Overall</h3><p>${act.length?`${act.length} alert${act.length===1?"":"s"} need action: ${lv("Critical").length} Critical, ${lv("Attention").length} Attention, ${lv("Watch").length} Watch.`:"No alerts need action."} ${stand.length} standing item${stand.length===1?"":"s"} continue, and ${expl.length} unusual reading${expl.length===1?" was":"s were"} explained by routine work.</p>
+  ${["A","B","C"].map(p=>`<h3>${p==="A"?"2":p==="B"?"3":"4"}. Plant ${p}: <span class="lvl ${d.plants[p].status}">${d.plants[p].status}</span></h3><ul>${plantText(p)}</ul>`).join("")}
+  <h3>5. Trends, data quality and follow-ups</h3><ul>
+  ${d.slow.length?d.slow.map(s=>`<li>${s.plant}, ${esc(s.name)}: ${esc(s.detail)} (watching since ${s.since}).</li>`).join(""):"<li>No slow trends being watched.</li>"}
+  ${stand.length?`<li>Standing items: ${[...new Set(stand.map(a=>`${a.plant} ${a.readings[0]?.name||a.sensors[0]}`))].map(esc).join("; ")}.</li>`:""}
+  <li>${missing.length?`Missing reports: ${esc(missing.join("; "))}.`:"All expected reports arrived."}</li>
+  ${d.sensor_faults.length?`<li>Sensors not trusted today: ${d.sensor_faults.map(f=>`${f.plant} ${esc(f.name)} (${esc(f.problem)})`).join("; ")}. Their readings are ignored, not alerted.</li>`:""}
+  </ul></div>`;
+}
+
+/* ---------- Data health ---------- */
+function health(){
+  const d = state.data;
+  return `<h2>Data health for ${prettyDate(d.date)}</h2>
+  <table><tr><th>Plant</th><th class="num">Reports received</th><th>Missing</th></tr>${["A","B","C"].map(p=>{const r=d.plants[p].reports;return `<tr><td>Plant ${p}</td><td class="num">${r.received} of ${r.expected}</td><td>${r.missing.length?esc(r.missing.join(", ")):"None"}</td></tr>`;}).join("")}</table>
+  <h3>Sensors not trusted today</h3>${d.sensor_faults.length?`<table><tr><th>Plant</th><th>Sensor</th><th>Problem</th></tr>${d.sensor_faults.map(f=>`<tr><td>${f.plant}</td><td>${esc(f.name)}</td><td>${esc(f.problem)}</td></tr>`).join("")}</table><p class="note">A sensor with any broken reading that day is ignored for the whole day, so it cannot raise a false emergency.</p>`:`<p class="empty">All sensors reported plausible values.</p>`}`;
+}
+
+/* ---------- Charts (inline SVG) ---------- */
+function chart(s, o={}){
+  const W=640, H=220, L=48, R=12, T=12, B=26, hrs = o.tomorrow?48:24;
+  const flo = o.tomorrow&&s.forecast_lo?s.forecast_lo:[], fhi = o.tomorrow&&s.forecast_hi?s.forecast_hi:[];
+  const vals = [...s.values, ...(o.tomorrow?s.forecast_tomorrow:[]), ...flo, ...fhi];
+  const lo = s.expected.map((e,i)=>e!=null&&s.band[i]!=null?e-s.band[i]:null), hi = s.expected.map((e,i)=>e!=null&&s.band[i]!=null?e+s.band[i]:null);
+  const all = [...vals, ...lo, ...hi].filter(v=>v!=null); if(!all.length) return `<p class="empty">No usable readings for this sensor on this day.</p>`;
+  let mn = Math.min(...all), mx = Math.max(...all); if (mx-mn<2){mn-=1;mx+=1;} const pad=(mx-mn)*0.08; mn-=pad; mx+=pad;
+  const x = i => L + i/(hrs-1)*(W-L-R), y = v => T + (1-(v-mn)/(mx-mn))*(H-T-B);
+  const path = arr => { let p="", on=false; arr.forEach((v,i)=>{ if(v==null){on=false;return;} p+=(on?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1); on=true;}); return p; };
+  const fband = fhi.map((v,i)=>v!=null&&flo[i]!=null?[i+24,v,flo[i]]:null).filter(Boolean);
+  const fbandPts = fband.map(([i,h])=>`${x(i).toFixed(1)},${y(h).toFixed(1)}`).concat(fband.slice().reverse().map(([i,,l])=>`${x(i).toFixed(1)},${y(l).toFixed(1)}`)).join(" ");
+  const bandPts = lo.map((v,i)=>v!=null?`${x(i).toFixed(1)},${y(hi[i]).toFixed(1)}`:null).filter(Boolean).concat(lo.map((v,i)=>v!=null?`${x(i).toFixed(1)},${y(v).toFixed(1)}`:null).filter(Boolean).reverse()).join(" ");
+  const ticks = [mn+pad, (mn+mx)/2, mx-pad];
+  const win = o.from!=null ? `<rect x="${x(o.from)}" y="${T}" width="${Math.max(x(Math.min(o.to,hrs-1))-x(o.from),3)}" height="${H-T-B}" fill="currentColor" opacity="0.06"/>` : "";
+  const limit = s.role==="cold_room" && mx>41 && mn<41 ? `<line x1="${L}" x2="${W-R}" y1="${y(41)}" y2="${y(41)}" stroke="var(--crit)" stroke-dasharray="2 3"/><text x="${W-R}" y="${y(41)-4}" text-anchor="end" font-size="11" fill="var(--crit)">41°F</text>` : "";
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.name)} readings against expected band">${win}
+   <polygon points="${bandPts}" fill="var(--band)"/>${limit}
+   <path d="${path(s.expected)}" fill="none" stroke="var(--watch)" stroke-width="1.2" stroke-dasharray="4 3"/>
+   <path d="${path(s.values)}" fill="none" stroke="var(--ink)" stroke-width="2"/>
+   ${o.tomorrow&&fband.length?`<polygon points="${fbandPts}" fill="var(--att)" opacity="0.15"/>`:""}
+   ${o.tomorrow?`<line x1="${x(23.5)}" x2="${x(23.5)}" y1="${T}" y2="${H-B}" stroke="var(--rule)"/><path d="${path(Array(24).fill(null).concat(s.forecast_tomorrow))}" fill="none" stroke="var(--att)" stroke-width="1.8" stroke-dasharray="5 4"/>`:""}
+   ${ticks.map(t=>`<text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${t.toFixed(0)}</text>`).join("")}
+   ${[0,6,12,18,...(o.tomorrow?[24,30,36,42]:[23])].map(h=>`<text x="${x(h)}" y="${H-8}" text-anchor="${h===23?"end":"middle"}" font-size="11" fill="var(--muted)">${String(h%24).padStart(2,"0")}:00</text>`).join("")}
+   ${o.tomorrow?`<text x="${x(24)}" y="${T+10}" font-size="11" fill="var(--att)">Tomorrow</text>`:""}
+  </svg><div class="legend"><span>Solid: reading</span><span>Dashed blue: expected</span><span>Shaded: normal band</span>${o.tomorrow?"<span>Dashed amber: tomorrow's forecast</span><span>Shaded amber: P10-P90</span>":""}</div>`;
+}
+function spark(s){
+  const v = s.values, lo = s.expected.map((e,i)=>e!=null?e-(s.band[i]||0):null), hi = s.expected.map((e,i)=>e!=null?e+(s.band[i]||0):null);
+  const all = [...v,...lo,...hi].filter(a=>a!=null); if(!all.length) return "";
+  const mn=Math.min(...all), mx=Math.max(...all)||mn+1, x=i=>i/23*220, y=a=>30-(a-mn)/((mx-mn)||1)*28;
+  const p = v.map((a,i)=>a==null?"":`${i&&v[i-1]!=null?"L":"M"}${x(i).toFixed(1)} ${y(a).toFixed(1)}`).join("");
+  const band = lo.map((a,i)=>a!=null?`${x(i)},${y(hi[i])}`:"").filter(Boolean).concat(lo.map((a,i)=>a!=null?`${x(i)},${y(a)}`:"").filter(Boolean).reverse()).join(" ");
+  return `<svg viewBox="0 0 220 32" aria-hidden="true" style="width:100%;height:32px"><polygon points="${band}" fill="var(--band)"/><path d="${p}" fill="none" stroke="var(--ink)" stroke-width="1.4"/></svg>`;
+}
+
+/* ---------- Events ---------- */
+function wire(){
+  document.querySelectorAll("[data-open]").forEach(el => { const f = () => { state.sel = el.dataset.open; state.tab = "alerts"; const a = state.data.alerts.find(x=>x.exception_id===state.sel); if(a&&a.status!=="new") state.filter.show="all"; render(); };
+    el.onclick = f; el.onkeydown = e => { if(e.key==="Enter"||e.key===" "){e.preventDefault(); f();} }; });
+  document.querySelectorAll("[data-f]").forEach(el => el.onchange = () => { state.filter[el.dataset.f] = el.value; state.sel = null; render(); });
+  document.querySelectorAll("[data-act]").forEach(el => el.onclick = () => { state.acts[state.sel] = {status: el.dataset.act, by: "demo user"}; render(); });
+  document.querySelectorAll("[data-plant]").forEach(el => el.onclick = () => { state.plant = el.dataset.plant; state.sensor = null; render(); });
+  document.querySelectorAll("[data-sensor]").forEach(el => el.onclick = () => { state.sensor = el.dataset.sensor; render(); window.scrollTo({top:0}); });
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; render(); });
+$("#day").onchange = e => go(e.target.value); $("#prev").onclick = () => shift(-1); $("#next").onclick = () => shift(1);
+$("#jump").onchange = e => { if(e.target.value) go(e.target.value); e.target.value = ""; };
+load();
+</script>
+</body>
+</html>

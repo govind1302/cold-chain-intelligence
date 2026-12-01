@@ -3,22 +3,34 @@
 Every number here is either from the client's materials or a documented
 modeling choice that the evaluation step tests.
 """
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CLEAN = ROOT / "data" / "cleaned_v2"
+# Data location settings (not rules). The simulated test bench (tools/) points the same, frozen detection code at a
+# simulated dataset with these environment variables; without them everything uses the real cleaned data.
+CLEAN = Path(os.environ.get("CCI_CLEAN_DIR", ROOT / "data" / "cleaned_v2"))
 CONTROLLER = CLEAN / "Controller Data (cleaned)"
 OPS = CLEAN / "05 Operations Context (cleaned)"
-DOCS = CLEAN / "00 Cleaning Documentation"
-OUT = Path(__file__).resolve().parent / "outputs"
-OUT.mkdir(exist_ok=True)
+DOCS = ROOT / "data" / "cleaned_v2" / "00 Cleaning Documentation"
+OUT = Path(os.environ.get("CCI_OUT_DIR", Path(__file__).resolve().parent / "outputs"))
+OUT.mkdir(parents=True, exist_ok=True)
+
+# The client's six sample "Daily Ammonia System Review" documents (.docx). They are raw client files, so they stay out
+# of the repo. Default: the unzipped client data folder in Downloads. Override with the environment variable
+# CCI_REVIEWS_DIR (for example: export CCI_REVIEWS_DIR="data/raw/02 Daily Ammonia System Reviews").
+# Only review_check.py reads them, to confirm the documents are there and that reviews/reviewer_items.csv matches
+# their plant status lines. No model uses them.
+REVIEWS_DIR = Path(os.environ.get(
+    "CCI_REVIEWS_DIR",
+    Path.home() / "Downloads" / "S2-CON-1-Odyssey - Cold Chain Intelligence Data" / "02 Daily Ammonia System Reviews")).expanduser()
 
 PLANTS = ["A", "B", "C"]
 
 # Learn on April-May, check on real June, test on July-September (team plan in the repo).
 TRAIN = ("2026-04-01", "2026-05-31")
 VALIDATE = ("2026-06-01", "2026-06-30")
-TEST = ("2026-07-01", "2026-09-30")
+TEST = ("2026-07-01", os.environ.get("CCI_TEST_END", "2026-09-30"))   # the bench extends the last day
 
 # Points we model: every measured point except setpoints and transfer counters.
 MODELED_UNITS = {"degF", "psig", "psid", "pct_level", "pct_FLA", "pct_open"}

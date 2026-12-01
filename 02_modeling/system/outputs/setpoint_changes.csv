@@ -1,0 +1,17 @@
+plant,point_id,point,room,last_hour_before,first_hour_after,old,new,note
+Plant A,spt_uf_3_qfm,SPT UF-3 QFM,uf_3_qfm,2026-06-04 19:00:00,2026-06-04 20:00:00,18.0,10.0,changed at this hour
+Plant A,spt_uf_3_qfm,SPT UF-3 QFM,uf_3_qfm,2026-06-04 23:00:00,2026-06-09 00:00:00,10.0,18.0,changed while no data was recorded (exact time unknown)
+Plant A,spt_uf_4_qfm,SPT UF-4 QFM,uf_4_qfm,2026-06-04 19:00:00,2026-06-04 20:00:00,18.0,10.0,changed at this hour
+Plant A,spt_uf_4_qfm,SPT UF-4 QFM,uf_4_qfm,2026-06-04 23:00:00,2026-06-09 00:00:00,10.0,18.0,changed while no data was recorded (exact time unknown)
+Plant B,spt_uc_3_filling_room,SPT UC-3 Filling Room,uc_3_filling_room,2026-06-10 00:00:00,2026-06-10 01:00:00,50.0,45.0,changed at this hour
+Plant B,spt_uc_3_filling_room,SPT UC-3 Filling Room,uc_3_filling_room,2026-06-10 23:00:00,2026-06-25 00:00:00,45.0,55.0,changed while no data was recorded (exact time unknown)
+Plant B,spt_uc_3_filling_room,SPT UC-3 Filling Room,uc_3_filling_room,2026-06-25 21:00:00,2026-06-25 22:00:00,55.0,45.0,changed at this hour
+Plant B,spt_uc_3_filling_room,SPT UC-3 Filling Room,uc_3_filling_room,2026-06-28 09:00:00,2026-06-28 10:00:00,45.0,55.0,changed at this hour
+Plant B,spt_uc_4_filling_room,SPT UC-4 Filling Room,uc_4_filling_room,2026-06-10 00:00:00,2026-06-10 01:00:00,50.0,45.0,changed at this hour
+Plant B,spt_uc_4_filling_room,SPT UC-4 Filling Room,uc_4_filling_room,2026-06-10 23:00:00,2026-06-25 00:00:00,45.0,50.0,changed while no data was recorded (exact time unknown)
+Plant B,spt_uc_4_filling_room,SPT UC-4 Filling Room,uc_4_filling_room,2026-06-25 23:00:00,2026-06-28 00:00:00,50.0,45.0,changed while no data was recorded (exact time unknown)
+Plant B,spt_uc_4_filling_room,SPT UC-4 Filling Room,uc_4_filling_room,2026-06-28 09:00:00,2026-06-28 10:00:00,45.0,55.0,changed at this hour
+Plant B,spt_uc_4_filling_room,SPT UC-4 Filling Room,uc_4_filling_room,2026-06-28 23:00:00,2026-06-30 00:00:00,55.0,50.0,changed while no data was recorded (exact time unknown)
+Plant B,spt_uc_5_packing,SPT UC-5 Packing,uc_5_packing,2026-06-10 23:00:00,2026-06-25 00:00:00,60.0,55.0,changed while no data was recorded (exact time unknown)
+Plant B,spt_uc_6_boxing_and_do,SPT UC-6 Boxing and Do,uc_6_boxing_and_dock,2026-06-10 15:00:00,2026-06-10 16:00:00,90.0,70.0,changed at this hour
+Plant B,spt_uc_7_boxing_and_do,SPT UC-7 Boxing And Do,uc_7_boxing_and_dock,2026-06-10 15:00:00,2026-06-10 16:00:00,90.0,70.0,changed at this hour

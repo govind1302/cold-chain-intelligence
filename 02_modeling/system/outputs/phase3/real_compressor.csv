@@ -1,0 +1,38 @@
+metric,value v3.1,value v3.1 + compressor
+events caught,15/17,17/17
+targets met,15/17,17/17
+E01 first alert,"2026-06-09 (+0 d, Critical)","2026-06-09 (+0 d, Critical)"
+E02 first alert,"2026-06-09 (+0 d, Critical)","2026-06-09 (+0 d, Critical)"
+E03 first alert,"2026-06-01 (+0 d, Critical)","2026-06-01 (+0 d, Critical)"
+E04 first alert,"2026-09-16 (+9 d, Watch)","2026-09-16 (+9 d, Watch)"
+E05 first alert,"2026-06-30 (+0 d, Attention)","2026-06-30 (+0 d, Attention)"
+E06 first alert,"2026-08-08 (-1 d, Attention)","2026-08-08 (-1 d, Attention)"
+E09 first alert,"2026-07-07 (+1 d, Attention)","2026-07-07 (+1 d, Attention)"
+E10 first alert,"2026-08-19 (+18 d, Attention)","2026-08-19 (+18 d, Attention)"
+E11 first alert,"2026-04-01 (+0 d, Attention)","2026-04-01 (+0 d, Attention)"
+E14 first alert,"2026-08-19 (+0 d, Critical)","2026-08-19 (+0 d, Critical)"
+E16 first alert,missed,"2026-07-17 (+9 d, Watch)"
+E17 first alert,"2026-09-14 (+0 d, Watch)","2026-09-14 (+0 d, Watch)"
+E18 first alert,missed,"2026-08-03 (-46 d, Watch)"
+E20 first alert,"2026-08-29 (+0 d, Attention)","2026-08-29 (+0 d, Attention)"
+E23 first alert,"2026-06-25 (+0 d, Attention)","2026-06-25 (+0 d, Attention)"
+E24 first alert,"2026-06-02 (+1 d, Attention)","2026-06-02 (+1 d, Attention)"
+E25 first alert,"2026-09-08 (+38 d, Watch)","2026-09-08 (+38 d, Watch)"
+should-not wrong alerts,0,0
+E07 wrong alerts,0,0
+E08 wrong alerts,0,0
+E12 wrong alerts,0,0
+E13 wrong alerts,0,0
+E15 wrong alerts,0,0
+E19 wrong alerts,0,0
+E21 wrong alerts,0,0
+E22 wrong alerts,0,0
+false alerts per week A (Jul-Sep),1.4 (18),1.4 (18)
+false alerts real June A,8,8
+total alerts per week A (Jul-Sep),4.6,4.6
+false alerts per week B (Jul-Sep),0.3 (4),0.4 (5)
+false alerts real June B,10,10
+total alerts per week B (Jul-Sep),4.0,4.3
+false alerts per week C (Jul-Sep),1.2 (16),1.2 (16)
+false alerts real June C,6,6
+total alerts per week C (Jul-Sep),2.3,2.3

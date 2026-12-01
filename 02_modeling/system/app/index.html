@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cold Chain Floor</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--bg:#f4f4f1;--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#66655f;--rule:#e1e0d9;--axis:#c3c2b7;
+--grid:#ecebe6;--crit:#d03b3b;--att:#ec835a;--watch:#fab219;--ok:#0ca30c;--nodata:#9a9993;--series:#2a78d6;--fc:#eb6834;--normal:#898781;
+--focus:#2a78d6;--tint:.14}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;
+--muted:#a3a29b;--rule:#2c2c2a;--axis:#383835;--grid:#242422;--series:#3987e5;--fc:#d95926;--focus:#3987e5;--tint:.22}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d0d0d;--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a29b;--rule:#2c2c2a;
+--axis:#383835;--grid:#242422;--series:#3987e5;--fc:#d95926;--focus:#3987e5;--tint:.22}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:12px 16px 24px}
+header.top{position:sticky;top:0;z-index:10;background:var(--surface);border-bottom:1px solid var(--rule)}
+header.top .wrap{display:flex;align-items:center;gap:8px;padding:8px 16px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:15px;margin-right:auto;white-space:nowrap}
+.datebar{display:flex;align-items:center;gap:4px}
+.datebar button{border:1px solid var(--rule);background:var(--surface);border-radius:8px;min-width:40px;height:40px;cursor:pointer;font-size:18px}
+.datebar button:disabled{opacity:.4;cursor:default}
+.datebar .d{font-weight:600;padding:0 6px;white-space:nowrap}
+.tag{font-size:12px;color:var(--muted);border:1px solid var(--rule);border-radius:999px;padding:1px 8px;white-space:nowrap}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--rule);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{flex:1;text-align:center;text-decoration:none;padding:8px 2px 10px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center}
+nav.tabs a[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--ink)}
+nav.tabs svg{width:22px;height:22px}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--ink);color:var(--surface);font-size:12px;font-weight:700;line-height:20px}
+h1{font-size:22px;margin:8px 0 12px}h2{font-size:17px;margin:20px 0 8px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px 3px 4px;font-size:14px;font-weight:600;white-space:nowrap;
+background:color-mix(in srgb,var(--c) calc(var(--tint)*100%),transparent);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.chip svg{width:20px;height:20px;flex:none}
+.L-Critical{--c:var(--crit)}.L-Attention{--c:var(--att)}.L-Watch{--c:var(--watch)}.L-Healthy{--c:var(--ok)}.L-None{--c:var(--nodata)}
+.banner{display:flex;gap:12px;align-items:center;background:var(--crit);color:#fff;border-radius:12px;padding:12px 14px;margin:4px 0 12px;text-decoration:none}
+.banner svg{width:34px;height:34px;flex:none}.banner b{display:block;font-size:17px}.banner .sub{font-size:14px}
+.tiles{display:grid;grid-template-columns:1fr;gap:10px}
+.tile{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--rule);border-left:6px solid var(--c);border-radius:12px;padding:12px 14px}
+.tile .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tile .nm{font-size:18px;font-weight:700}
+.tile .ct{margin-top:6px;font-size:14px;color:var(--ink2)}
+.line{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;text-decoration:none}
+.line .txt{flex:1 1 200px;min-width:0}
+.list{display:grid;gap:8px}
+.fc{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;align-items:baseline;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;text-decoration:none}
+.fc .r{font-weight:600}.fc .v{font-size:14px;color:var(--ink2)}
+.cards{display:grid;grid-template-columns:1fr;gap:10px}
+.card{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--rule);border-left:6px solid var(--c);border-radius:12px;padding:12px 14px}
+.card .hd{display:flex;gap:10px;align-items:flex-start}
+.card .ic{width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--c) calc(var(--tint)*100%),transparent);display:grid;place-items:center;flex:none}
+.card .ic svg{width:22px;height:22px}
+.card .t{font-weight:700;font-size:16px;line-height:1.3}
+.card .where{font-size:14px;color:var(--ink2);margin-top:2px}
+.card .num{font-size:17px;font-weight:600;margin-top:8px}
+.card .ft{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:8px;font-size:13px;color:var(--muted)}
+.state{font-size:13px;font-weight:600;border-radius:6px;padding:1px 8px;background:var(--grid);color:var(--ink)}
+.filters{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}
+.filters a{flex:none;text-decoration:none;border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:8px 14px;font-size:14px}
+.filters a[aria-current=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.empty{background:var(--surface);border:1px dashed var(--rule);border-radius:12px;padding:16px;color:var(--muted)}
+.back{display:inline-flex;align-items:center;gap:4px;text-decoration:none;color:var(--ink2);padding:8px 0;font-size:15px}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:14px}
+.big{font-size:24px;font-weight:700;margin:6px 0 2px}
+.chart{position:relative;margin-top:8px}
+.chart svg{display:block;max-width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink2);margin-top:6px}
+.legend i{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
+.legend i.band{height:10px;border:0;border-radius:2px}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:6px 8px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.12);white-space:nowrap;display:none;z-index:3}
+.tip b{font-size:14px}.tip .k{display:inline-block;width:12px;border-top:2px solid;vertical-align:middle;margin-right:5px}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:8px}
+ol.steps li{counter-increment:s;display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:48px}
+ol.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--ink2);font-weight:700;font-size:14px}
+ol.steps li.done::before{content:"✓";background:var(--ink);color:var(--surface);border-color:var(--ink)}
+ol.steps li.done{color:var(--muted)}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.acts button{min-height:52px;border-radius:10px;border:1px solid var(--rule);background:var(--surface);font-weight:700;cursor:pointer;font-size:15px;padding:4px}
+.acts button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.acts button:disabled{opacity:.5;cursor:not-allowed}
+textarea,input[type=text],input[type=date],input[type=file],select{width:100%;border:1px solid var(--rule);border-radius:10px;background:var(--surface);padding:10px 12px}
+textarea{min-height:64px;resize:vertical}
+label.f{display:block;font-size:14px;color:var(--ink2);margin:10px 0 4px}
+details.more{margin-top:16px}details.more>summary{cursor:pointer;font-weight:600;padding:10px 0;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▸ "}details.more[open]>summary::before{content:"▾ "}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--ink2)}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.room{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:10px 12px;min-height:96px}
+.room .rn{font-size:14px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.room .rv{font-size:22px;font-weight:700;margin:4px 0 4px}
+.room .chip{font-size:12px;padding:2px 8px 2px 3px;white-space:normal}.room .chip svg{width:16px;height:16px}
+.det{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 10px;align-items:center;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 12px}
+.det .id{font-weight:700}.det .loc{font-size:14px;color:var(--ink2)}.det .cal{font-size:13px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--surface);padding:8px 14px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.msg{border-radius:10px;padding:10px 12px;margin-top:10px;border:1px solid var(--rule);background:var(--surface);overflow-wrap:anywhere}
+.msg.bad{border-color:var(--crit)}.msg.good{border-color:var(--ok)}
+.rep{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+.rep>div:first-child{flex:1 1 auto;min-width:0}.rep>div:last-child{flex:none;text-align:right}
+.rep .nm{font-size:15px;overflow-wrap:anywhere}.nt{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.cols{display:grid;gap:16px}
+code{overflow-wrap:anywhere}
+@media (min-width:760px){
+  body{padding-bottom:0}
+  nav.tabs{position:static;border-top:0;border-bottom:1px solid var(--rule);justify-content:center}
+  nav.tabs a{flex:0 0 150px;flex-direction:row;min-height:48px;gap:8px;font-size:15px}
+  nav.tabs a[aria-current=page]{box-shadow:inset 0 -3px 0 var(--ink)}
+  .tiles{grid-template-columns:repeat(3,1fr)}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+  .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+}
+@media print{
+  header.top,nav.tabs,.noprint{display:none!important}
+  body{background:#fff;color:#000;padding:0}
+  .tile,.card,.line,.fc,.panel,tr{break-inside:avoid}
+  a{text-decoration:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">Cold chain · floor</div>
+  <div class="datebar" role="group" aria-label="Day shown">
+    <button id="prev" aria-label="Previous day">‹</button>
+    <span class="d" id="daylabel"></span>
+    <button id="next" aria-label="Next day">›</button>
+  </div>
+  <span class="tag" id="realtag"></span>
+</div></header>
+<nav class="tabs" aria-label="Screens">
+  <a href="#/today" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Today</a>
+  <a href="#/todo" data-tab="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span>To do <span class="badge" id="todobadge" hidden></span></span></a>
+  <a href="#/rooms" data-tab="rooms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Rooms</a>
+  <a href="#/data" data-tab="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Data</a>
+</nav>
+<main class="wrap" id="main" tabindex="-1"><p class="muted">Loading…</p></main>
+<script>
+"use strict";
+// Levels: the client's names, with plain labels. Colour + icon + word always go together.
+const LV = {
+  Critical: {label: "Act now", rank: 3}, Attention: {label: "Today, this shift", rank: 2},
+  Watch: {label: "Keep an eye on it", rank: 1}, Healthy: {label: "All good", rank: 0}, None: {label: "No reading", rank: -1}};
+const NOTIFY = new Set(["new", "getting worse"]);
+const U = {degF: "°F", degF_delta: "°F", pct_level: "%", pct_FLA: "%", pct_open: "%", psig: " psi", psid: " psi", ppm: " ppm", min: " min"};
+const ROLE_GROUP = [["cold_room", "Cold rooms"], ["freezer", "Freezers"], ["room_other", "Other rooms"], ["engine", "Engine room"],
+                    ["system", "Refrigeration system"], ["compressor", "Compressors"], ["context", "Outside and docks"]];
+const ACT = {on_it: "I'm on it", fixed: "Fixed", false_alarm: "False alarm"};
+// Three steps per kind of alert. Drafts until the site confirms them; the site's own procedures come first.
+const STEPS = {
+  cold: ["Check the door is shut and the curtain is in place", "Check the evaporator fans run and the coil is not iced", "Check product temperature. Above 41°F: ask your supervisor about a hold"],
+  freezer: ["Check the door is shut and the seal is good", "Check the evaporator fans and the last defrost", "Check product. Soft product: tell your supervisor"],
+  engine: ["Check the engine room fans are running", "Check the louvers and doors", "Still rising after half an hour: call the refrigeration technician"],
+  system: ["Check the vessel level on the sight glass", "Check which compressors are running", "Call the refrigeration technician"],
+  trip: ["Find which compressor stopped and read its alarm", "Check a backup compressor has started", "Call the refrigeration technician now"],
+  comp: ["Note the reading on your next round", "Check oil level and filter; look at the last oil sample", "Book a check with the refrigeration technician"],
+  door: ["Close the door if no truck is loading", "Check the door seal and leveler", "Check the room behind the door is not warming"],
+  truck: ["Hold the load. Do not put it away yet", "Check product core temperature", "Record the decision and tell your supervisor"],
+  setpoint: ["Read the room thermometer and the controller", "Check the setpoint is the one intended", "Ask the refrigeration technician to adjust it"],
+  nh3_alarm: ["Leave the area and keep others out", "Follow the site ammonia emergency plan", "Call the on-call responder"],
+  nh3: ["If you smell ammonia, do not go in alone", "On your round, check around the detector with the gas kit", "Tell the refrigeration technician"],
+  cal: ["Book the detector calibration", "Check the last bump test date", "Treat these detectors' readings with care until done"],
+  slow: ["Check what runs at that time: defrost, doors, cleaning", "Note the reading on your next round", "Plan a check before it becomes a problem"],
+  event: ["Look for one shared cause: compressors, receiver, power", "Check the rooms listed under More details", "Call the refrigeration technician"]};
+
+const S = {days: [], day: null, data: null, acks: {}, server: false, status: null, poll: null};
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+// Fixed wording that contains a number (the 41°F food-safety limit, the 72-hour forecast) is marked as a constant.
+const C = s => esc(s).replace(/41°F/g, '<span data-const="41">41°F</span>').replace(/72 hours/g, '<span data-const="72">72 hours</span>');
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const dt = d => new Date(d + "T12:00:00");
+const fdate = d => { const x = dt(d); return `${x.getDate()} ${MON[x.getMonth()]}`; };
+const fday = d => { const x = dt(d); return `${WD[x.getDay()]} ${x.getDate()} ${MON[x.getMonth()]}`; };
+const addDays = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+function fmt(v, unit) {
+  if (v === null || v === undefined || (typeof v === "number" && isNaN(v))) return "–";
+  if (unit === "date") return fdate(v);
+  const dec = (unit === "min" || unit === "" || unit === "count") ? 0 : 1;
+  let s = Number(v).toFixed(dec); if (s.endsWith(".0")) s = s.slice(0, -2); if (s === "-0") s = "0";
+  return s + (U[unit] || "");
+}
+// Every number on screen goes through N or T: data-k names the value, so the end-to-end test can check it against
+// the source tables. NM marks names (rooms, sensors, detectors, files), which may contain digits.
+const N = (v, unit, key) => `<span class="n" data-k="${esc(key)}">${esc(fmt(v, unit))}</span>`;
+const T = (text, key) => `<span class="n" data-k="${esc(key)}">${esc(text)}</span>`;
+const NM = (text, key) => `<span data-name="${esc(key)}">${esc(text)}</span>`;
+
+const ICON = {
+  Critical: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" fill="var(--crit)"/><path d="M12 6.5v7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.5" fill="#fff"/></svg>`,
+  Attention: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 23 21.5H1z" fill="var(--att)" stroke="var(--att)" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 9v6" stroke="#111" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="18.2" r="1.4" fill="#111"/></svg>`,
+  Watch: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--watch)"/><path d="M4.5 12s2.8-4.5 7.5-4.5 7.5 4.5 7.5 4.5-2.8 4.5-7.5 4.5S4.5 12 4.5 12z" fill="none" stroke="#111" stroke-width="1.8"/><circle cx="12" cy="12" r="2.2" fill="#111"/></svg>`,
+  Healthy: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--ok)"/><path d="m6.8 12.3 3.4 3.4 7-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  None: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="var(--nodata)" stroke-width="2" stroke-dasharray="3 3"/><path d="M8 12h8" stroke="var(--nodata)" stroke-width="2.4" stroke-linecap="round"/></svg>`};
+const BANNER_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" fill="#fff"/><path d="M12 6.5v7" stroke="#d03b3b" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.5" fill="#d03b3b"/></svg>`;
+const KIND = {
+  temp: `<path d="M10 4a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>`,
+  gas: `<path d="M7 18a4 4 0 0 1-.6-8 5 5 0 0 1 9.7-1.4A4 4 0 0 1 17 18z"/><path d="M9 21h6"/>`,
+  door: `<path d="M5 21V3h14v18"/><path d="M3 21h18"/><path d="M9 7h6M9 11h6"/>`,
+  truck: `<path d="M2 6h12v10H2zM14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>`,
+  gear: `<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>`,
+  gauge: `<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/>`};
+const kindIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KIND[k] || KIND.temp}</svg>`;
+const chip = (level, word) => `<span class="chip L-${level}">${ICON[level]}${esc(word || LV[level].label)}</span>`;
+
+// ---------- data ----------
+async function getJSON(url, opts) {
+  const r = await fetch(url, Object.assign({cache: "no-store"}, opts || {}));
+  if (!r.ok) { const e = new Error(`${r.status}`); e.status = r.status; try { e.body = await r.json(); } catch (_) {} throw e; }
+  return r.json();
+}
+async function loadIndex() {
+  S.days = await getJSON("data/days.json");
+  try { S.status = await getJSON("status"); S.server = !!S.status.server; } catch (_) { S.server = false; S.status = null; }
+  await loadAcks();
+}
+async function loadAcks() {
+  if (!S.server) { S.acks = {}; return; }
+  try { S.acks = (await getJSON("acks")).items || {}; } catch (_) { S.acks = {}; }
+}
+async function loadDay(day) {
+  if (S.day === day && S.data) return;
+  S.data = await getJSON(`data/days/${day}.json`);
+  S.day = day;
+}
+const PLANTS = ["A", "B", "C"];
+
+// All alerts and slow faults of the day as one list: id, plant, level, the floor fields, and the group it shows in
+// (todo: notifies today; open: already known; done: marked Fixed or False alarm).
+function items() {
+  const d = S.data, out = [];
+  for (const a of d.alerts) {
+    const first = (a.window || [])[0] || "";
+    out.push({id: a.exception_id, plant: a.plant.slice(-1), level: a.level, status: a.status, trend: a.trend, rule: a.rule,
+              family: a.family || "controller", f: a.floor || {title: a.title, room: "", text: "", nums: []}, start: a.start,
+              since: first.slice(0, 10), src: a, notify: NOTIFY.has(a.status)});
+  }
+  for (const s of d.slow)
+    out.push({id: s.id, plant: s.plant.slice(-1), level: s.level, status: s.new_today ? "new" : "standing item", rule: s.rule,
+              family: "slow", f: s.floor, start: null, since: s.since, src: s, notify: s.new_today, slow: true});
+  for (const x of out) {
+    x.ack = S.acks[x.id] || null;
+    x.group = x.ack && (x.ack.action === "fixed" || x.ack.action === "false_alarm") ? "done" : x.notify ? "todo" : "open";
+  }
+  return out.sort((a, b) => LV[b.level].rank - LV[a.level].rank || String(a.start || "").localeCompare(String(b.start || "")) || a.id.localeCompare(b.id));
+}
+function sensorLevels(its) {
+  const m = {};
+  for (const x of its) for (const s of (x.slow ? [x.src.sensor] : (x.src.sensors || []))) {
+    const k = x.plant + "|" + s;
+    if (!m[k] || LV[x.level].rank > LV[m[k]].rank) m[k] = x.level;
+  }
+  return m;
+}
+const sensorOf = (p, id) => (S.data.plants[p].sensors || []).find(s => s.id === id);
+const lastValue = s => { for (let h = 23; h >= 0; h--) if (s.values[h] !== null) return [s.values[h], h]; return [null, null]; };
+const hh = h => String(h).padStart(2, "0") + ":00";
+const lineHTML = x => {
+  const f = x.f;
+  if (!f.nums || !f.nums.length) return f.text ? T(f.text, "altext|" + x.id) : "";
+  return esc(f.text).replace(/\{(\d)\}/g, (_, i) => N(f.nums[+i][0], f.nums[+i][1], `al|${x.id}|${i}`));
+};
+const whenHTML = x => (x.slow || (x.since && x.since < S.day)) ? `since ${T(fdate(x.since), "alsince|" + x.id)}` : T(x.start, "alstart|" + x.id);
+const ackHTML = x => !x.ack ? "" : `<span class="state">${esc(x.ack.label)}${x.ack.name ? " · " + esc(x.ack.name) : ""} · ${T(x.ack.at.slice(11, 16), "ackat|" + x.id)}${x.ack.date && x.ack.date !== S.day ? " " + T(fdate(x.ack.date), "ackdate|" + x.id) : ""}</span>`;
+
+// ---------- routing ----------
+function parseRoute() {
+  const [path, q] = (location.hash.slice(1) || "/today").split("?");
+  return {parts: path.split("/").filter(Boolean).map(decodeURIComponent), d: new URLSearchParams(q || "").get("d")};
+}
+async function render() {
+  const r = parseRoute();
+  const latest = S.days.length ? S.days[S.days.length - 1].date : null;
+  const want = r.d && S.days.some(x => x.date === r.d) ? r.d : (S.day && S.days.some(x => x.date === S.day) ? S.day : latest);
+  if (!want) { $("#main").innerHTML = `<div class="empty">No days yet. Upload a night on the Data screen.</div>`; return; }
+  await loadDay(want);
+  const [screen, a1, a2] = r.parts.length ? r.parts : ["today"];
+  const tab = screen === "alert" ? "todo" : screen === "print" ? "today" : screen;
+  document.querySelectorAll("nav.tabs a").forEach(a => {
+    a.href = `#/${a.dataset.tab}?d=${S.day}`;
+    if (a.dataset.tab === tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  const info = S.days.find(x => x.date === S.day);
+  $("#daylabel").innerHTML = T(fday(S.day), "day|" + S.day);
+  $("#realtag").textContent = info && info.real ? "Real data" : "Simulated data";
+  const i = S.days.findIndex(x => x.date === S.day);
+  $("#prev").disabled = i <= 0; $("#next").disabled = i >= S.days.length - 1;
+  const todo = items().filter(x => x.group === "todo").length, b = $("#todobadge");
+  b.hidden = !todo; b.innerHTML = todo ? N(todo, "count", "cnt|todo|all") : "";
+  const view = {today: viewToday, todo: () => viewTodo(a1), alert: () => viewAlert(a1), rooms: () => viewRooms(a1, a2),
+                data: viewData, print: viewPrint}[screen] || viewToday;
+  $("#main").innerHTML = view();
+  after(screen, a1);
+  document.body.dataset.view = location.hash || "#/today";     // the screen on show (the end-to-end test waits on it)
+}
+
+// ---------- Today ----------
+function forecastWatch() {
+  // Cold rooms whose forecast band for tomorrow (issued at the end of the day shown) reaches above 41°F.
+  const out = [];
+  for (const p of PLANTS) for (const s of S.data.plants[p].sensors) {
+    if (s.role !== "cold_room") continue;
+    const hi = s.forecast_72.hi.slice(0, 24).filter(v => v !== null), fc = s.forecast_72.fc.slice(0, 24).filter(v => v !== null);
+    if (!hi.length || !(Math.max(...hi) > 41)) continue;
+    out.push({p, s, hiMax: Math.max(...hi), fcMax: Math.max(...fc), likely: Math.max(...fc) > 41});
+  }
+  return out.sort((a, b) => b.fcMax - a.fcMax);
+}
+function ammoniaLine(its) {
+  const am = S.data.ammonia;
+  const level = its.filter(x => x.family === "ammonia").reduce((l, x) => LV[x.level].rank > LV[l].rank ? x.level : l, "Healthy");
+  const n = am.readings.length, peak = n ? Math.max(...am.readings.map(r => r.ppm)) : null;
+  const over = am.detectors.filter(d => d.calibration === "overdue").length;
+  const warn = Math.min(...am.detectors.map(d => d.warning_ppm));
+  let txt = n ? `${N(n, "count", "nh3|count")} small reading${n > 1 ? "s" : ""} today, up to ${N(peak, "ppm", "nh3|peak")} (warning at ${N(warn, "ppm", "nh3|warn")})`
+              : `No readings today`;
+  if (over) txt += ` · ${N(over, "count", "nh3|overdue")} detector${over > 1 ? "s" : ""} overdue for calibration`;
+  return {level, html: txt};
+}
+function viewToday() {
+  const its = items();
+  let h = `<h1>Today</h1>`;
+  for (const x of its.filter(x => x.level === "Critical" && x.group === "todo"))
+    h += `<a class="banner" href="#/alert/${encodeURIComponent(x.id)}?d=${S.day}">${BANNER_ICON}
+      <span><b>Act now: ${C(x.f.title)}</b><span class="sub">${NM(x.f.room, "room|" + x.id)} · Plant ${esc(x.plant)} · ${whenHTML(x)}</span></span></a>`;
+  h += `<div class="tiles">`;
+  for (const p of PLANTS) {
+    const pl = S.data.plants[p], mine = its.filter(x => x.plant === p);
+    const todo = mine.filter(x => x.group === "todo").length, open = mine.filter(x => x.group === "open").length, miss = pl.reports.missing.length;
+    h += `<a class="tile L-${pl.status}" href="#/todo/${p}?d=${S.day}"><div class="row"><span class="nm">Plant ${p}</span>${chip(pl.status)}</div>
+      <div class="ct">${todo ? `${N(todo, "count", "cnt|todo|" + p)} to do` : "Nothing new"}${open ? ` · ${N(open, "count", "cnt|open|" + p)} still open` : ""}${miss ? ` · ${N(miss, "count", "cnt|missing|" + p)} report${miss > 1 ? "s" : ""} missing` : ""}</div></a>`;
+  }
+  const am = ammoniaLine(its);
+  h += `</div><h2>Ammonia safety</h2><a class="line" href="#/rooms/nh3?d=${S.day}">${chip(am.level)}<span class="txt">${am.html}</span></a>`;
+  h += `<h2>${C("Cold rooms forecast above 41°F tomorrow")}</h2>`;
+  const fw = forecastWatch();
+  h += fw.length ? `<div class="list">` + fw.map(w => `<a class="fc" href="#/rooms/${w.p}/${encodeURIComponent(w.s.id)}?d=${S.day}">
+      <span><span class="r">${NM(w.s.name, w.p + "|" + w.s.id)}</span> <span class="muted small">Plant ${w.p}</span></span>
+      <span class="v">${w.likely ? `likely ${N(w.fcMax, "degF", `fmax|${w.p}|${w.s.id}|fc`)}, up to ${N(w.hiMax, "degF", `fmax|${w.p}|${w.s.id}|hi`)}`
+                                 : `could reach ${N(w.hiMax, "degF", `fmax|${w.p}|${w.s.id}|hi`)}`}</span></a>`).join("") + `</div>`
+    : `<div class="empty">${C("None. Every cold room is forecast to stay at or below 41°F.")}</div>`;
+  const health = S.data.data_health || [];
+  if (health.length) h += `<h2>Data</h2><div class="list">` + health.map((n, i) => `<div class="line">${chip("None", "Check")}<span class="txt">Plant ${esc(n.plant.slice(-1))}: ${T(n.notice, "health|" + i)}</span></div>`).join("") + `</div>`;
+  h += `<p class="noprint" style="margin-top:18px"><a class="btn" href="#/print?d=${S.day}">Daily summary to print</a></p>`;
+  return h;
+}
+
+// ---------- To do ----------
+function card(x) {
+  return `<a class="card L-${x.level}" href="#/alert/${encodeURIComponent(x.id)}?d=${S.day}" data-id="${esc(x.id)}">
+    <div class="hd"><span class="ic">${kindIcon(x.f.icon)}</span><span style="flex:1;min-width:0"><span class="t">${C(x.f.title)}</span>
+    <div class="where">${NM(x.f.room, "room|" + x.id)} · Plant ${esc(x.plant)} · ${whenHTML(x)}</div></span></div>
+    ${x.f.text ? `<div class="num">${lineHTML(x)}</div>` : ""}
+    <div class="ft">${chip(x.level)}${x.trend ? `<span class="state">Getting worse</span>` : ""}${x.status.startsWith("explained") ? `<span class="state">${esc(x.status.replace("explained: ", "Explained: "))}</span>` : ""}${ackHTML(x)}</div></a>`;
+}
+function viewTodo(plant) {
+  plant = "ABC".includes(plant || "-") ? plant : "";
+  const its = items().filter(x => !plant || x.plant === plant);
+  const f = [["", "All"], ["A", "Plant A"], ["B", "Plant B"], ["C", "Plant C"]].map(([k, l]) =>
+    `<a href="#/todo${k ? "/" + k : ""}?d=${S.day}" aria-current="${plant === k}">${l}</a>`).join("");
+  const sec = (g, title, empty) => {
+    const xs = its.filter(x => x.group === g);
+    return `<h2>${title} ${xs.length ? `<span class="muted">(${N(xs.length, "count", `cnt|${g}|${plant || "all"}`)})</span>` : ""}</h2>` +
+      (xs.length ? `<div class="cards">${xs.map(card).join("")}</div>` : `<div class="empty">${empty}</div>`);
+  };
+  let h = `<h1>To do</h1><div class="filters" role="group" aria-label="Plant">${f}</div>`;
+  h += sec("todo", "New today", "Nothing new today.") + sec("open", "Already known, still open", "Nothing open.");
+  if (its.some(x => x.group === "done")) h += sec("done", "Done", "");
+  return h;
+}
+
+// ---------- Alert ----------
+function stepsFor(x) {
+  const r = x.rule, role = x.f.sensor ? (sensorOf(x.plant, x.f.sensor) || {}).role : null;
+  if (["A1_idlh", "A2_alarm", "A7_trip_with_ammonia"].includes(r)) return STEPS.nh3_alarm;
+  if (["A3_warning", "A4_growing_leak", "A5_possible_loss"].includes(r)) return STEPS.nh3;
+  if (r === "A6_calibration_overdue") return STEPS.cal;
+  if (r === "comp_trip") return STEPS.trip;
+  if (r === "comp_health") return STEPS.comp;
+  if (r.startsWith("dock_door")) return STEPS.door;
+  if (r === "receipt_temp_out_of_spec") return STEPS.truck;
+  if (r === "setpoint_offset") return STEPS.setpoint;
+  if (r === "plant_event") return STEPS.event;
+  if (x.slow) return STEPS.slow;
+  if (r === "receiver") return STEPS.system;
+  return {cold_room: STEPS.cold, freezer: STEPS.freezer, engine: STEPS.engine, system: STEPS.system, compressor: STEPS.comp}[role] || STEPS.cold;
+}
+function chartSensor(x) {
+  for (const id of [x.f.sensor, x.slow ? x.src.sensor : null, ...(x.src.sensors || [])].filter(Boolean)) { const s = sensorOf(x.plant, id); if (s) return s; }
+  const m = /serves (\w+)/.exec(x.src.evidence || "");     // a dock door alert names the room behind the door
+  return m ? sensorOf(x.plant, m[1]) || null : null;
+}
+function viewAlert(id) {
+  const x = items().find(i => i.id === id);
+  if (!x) return `<a class="back" href="#/todo?d=${S.day}">‹ To do</a><div class="empty">This alert is not on ${esc(fday(S.day))}.</div>`;
+  const s = chartSensor(x), k = x.ack ? x.ack.action : "", done = JSON.parse(lsGet("steps|" + x.id) || "[]");
+  return `<a class="back" href="#/todo?d=${S.day}">‹ To do</a>
+    <div class="panel L-${x.level}" style="border-left:6px solid var(--c)">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${chip(x.level)}${x.trend ? `<span class="state">Getting worse</span>` : ""}${ackHTML(x)}</div>
+      <h1 style="margin:10px 0 2px">${C(x.f.title)}</h1>
+      <div class="muted">${NM(x.f.room, "room|" + x.id)} · Plant ${esc(x.plant)} · ${whenHTML(x)}</div>
+      ${x.f.text ? `<div class="big">${lineHTML(x)}</div>` : ""}
+      ${s ? `<div class="chart" id="achart" data-p="${x.plant}" data-s="${esc(s.id)}" data-mode="today" data-win="${esc((x.src.window || []).join("|"))}"></div>` : ""}
+    </div>
+    <h2>What to do</h2><ol class="steps" id="steps">${stepsFor(x).map((t, i) => `<li data-i="${i}" class="${done.includes(i) ? "done" : ""}" role="checkbox" aria-checked="${done.includes(i)}" tabindex="0"><span>${C(t)}</span></li>`).join("")}</ol>
+    <h2>Update</h2>
+    ${S.server ? "" : `<div class="msg">Saving needs the local server (python server.py).</div>`}
+    <div class="acts" id="acts">${Object.entries(ACT).map(([key, l]) => `<button data-act="${key}" aria-pressed="${k === key}" ${S.server ? "" : "disabled"}>${l}</button>`).join("")}</div>
+    <label class="f" for="note">Note (optional)</label><textarea id="note" maxlength="500" placeholder="What you found or did">${esc(x.ack ? x.ack.note : "")}</textarea>
+    <label class="f" for="who">Your name (optional)</label><input type="text" id="who" maxlength="60" autocomplete="name" value="${esc(lsGet("who") || "")}">
+    ${x.ack && S.server ? `<p><button class="btn" data-act="clear">Clear update</button></p>` : ""}
+    <div id="ackmsg"></div>
+    <details class="more"><summary>More details</summary>${details(x, s)}</details>`;
+}
+function details(x, s) {
+  const a = x.src;
+  let h = `<div class="panel"><p>${T(x.slow ? a.detail : a.evidence, "evidence|" + x.id)}</p>
+    <table><tbody><tr><th>Rule</th><td>${NM(x.slow ? a.rule : (a.rules || [a.rule]).join(", "), "rule|" + x.id)}</td></tr>
+    <tr><th>Level</th><td>${esc(x.level)}</td></tr><tr><th>Status</th><td>${esc(x.status)}${x.trend ? " (getting worse)" : ""}</td></tr>
+    ${a.owner_role ? `<tr><th>Owner</th><td>${esc(a.owner_role)}</td></tr>` : ""}${a.respond ? `<tr><th>Respond</th><td>${esc(a.respond)}</td></tr>` : ""}
+    ${a.window ? `<tr><th>From</th><td>${T(a.window[0], "win0|" + x.id)}</td></tr><tr><th>To</th><td>${T(a.window[1], "win1|" + x.id)}</td></tr>` : ""}
+    <tr><th>Check</th><td>${T(a.what_to_check || "", "check|" + x.id)}</td></tr></tbody></table>`;
+  if (a.readings && a.readings.length)
+    h += `<h2>Readings</h2><div class="tablewrap"><table><thead><tr><th>Sensor</th><th>Time</th><th class="r">Value</th><th class="r">Normal</th><th class="r">z</th></tr></thead><tbody>` +
+      a.readings.map((r, i) => `<tr><td>${NM(r.name, x.plant + "|" + r.sensor)}</td><td>${T(r.ts, `rd|${x.id}|${i}|ts`)}</td><td class="r">${N(r.value, r.unit, `rd|${x.id}|${i}|value`)}</td>
+        <td class="r">${N(r.expected, r.unit, `rd|${x.id}|${i}|expected`)}</td><td class="r">${r.z === null ? "–" : N(r.z, "z", `rd|${x.id}|${i}|z`)}</td></tr>`).join("") + `</tbody></table></div>`;
+  if (s) h += `<h2>Hourly, ${NM(s.name, x.plant + "|" + s.id)}</h2>` + hourTable(x.plant, s, false);
+  return h + `<p class="small muted">Steps are drafts until the site confirms them; the site's own procedures come first.
+    <a href="analyst.html#${S.day}">Analyst view</a></p></div>`;
+}
+function hourTable(p, s, withFc) {
+  let h = `<div class="tablewrap"><table><thead><tr><th>Hour</th><th class="r">Reading</th><th class="r">Normal</th><th class="r">z</th></tr></thead><tbody>`;
+  for (let i = 0; i < 24; i++) h += `<tr><td>${T(hh(i), "hour|" + i)}</td><td class="r">${N(s.values[i], s.unit, `sv|${p}|${s.id}|${i}`)}</td>
+    <td class="r">${N(s.expected[i], s.unit, `sn|${p}|${s.id}|${i}`)}</td><td class="r">${s.z[i] === null ? "–" : N(s.z[i], "z", `sz|${p}|${s.id}|${i}`)}</td></tr>`;
+  h += `</tbody></table></div>`;
+  if (withFc) {
+    h += `<h2>${C("Forecast, next 72 hours")}</h2><div class="tablewrap"><table><thead><tr><th>Time</th><th class="r">Likely</th><th class="r">Low</th><th class="r">High</th></tr></thead><tbody>`;
+    for (let i = 0; i < 72; i++) h += `<tr><td>${T(fday(addDays(S.day, 1 + Math.floor(i / 24))), "fday|" + (1 + Math.floor(i / 24)))} ${T(hh(i % 24), "hour|" + (i % 24))}</td>
+      ${["fc", "lo", "hi"].map(w => `<td class="r">${N(s.forecast_72[w][i], s.unit, `f|${p}|${s.id}|${i}|${w}`)}</td>`).join("")}</tr>`;
+    h += `</tbody></table></div>`;
+  }
+  return h;
+}
+
+// ---------- Rooms ----------
+function plantFilter(cur) {
+  return PLANTS.map(k => `<a href="#/rooms/${k}?d=${S.day}" aria-current="${k === cur}">Plant ${k}</a>`).join("") +
+    `<a href="#/rooms/nh3?d=${S.day}" aria-current="${cur === "nh3"}">Gas detectors</a>`;
+}
+function viewRooms(plant, sensorId) {
+  if (plant === "nh3") return viewDetectors();
+  const p = PLANTS.includes(plant) ? plant : "A";
+  if (sensorId) return viewRoom(p, sensorId);
+  const lv = sensorLevels(items()), pl = S.data.plants[p];
+  let h = `<h1>Rooms</h1><div class="filters" role="group" aria-label="Plant">${plantFilter(p)}</div>`;
+  for (const [role, title] of ROLE_GROUP) {
+    const ss = pl.sensors.filter(s => s.role === role).sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true}));
+    if (!ss.length) continue;
+    const tiles = ss.map(s => {
+      const v = lastValue(s)[0], level = v === null ? "None" : (lv[p + "|" + s.id] || "Healthy");
+      return `<a class="room" href="#/rooms/${p}/${encodeURIComponent(s.id)}?d=${S.day}"><div class="rn">${NM(s.name, p + "|" + s.id)}</div>
+        <div class="rv">${N(v, s.unit, `cur|${p}|${s.id}`)}</div>${chip(level)}</a>`;
+    }).join("");
+    h += role === "compressor" || role === "context"
+      ? `<details class="more"><summary>${title} (${N(ss.length, "count", `cnt|role|${p}|${role}`)})</summary><div class="grid">${tiles}</div></details>`
+      : `<h2>${title}</h2><div class="grid">${tiles}</div>`;
+  }
+  return h + `<p class="small muted">Readings at the last hour with data on ${T(fday(S.day), "day|" + S.day)}.</p>`;
+}
+function viewRoom(p, id) {
+  const s = sensorOf(p, id);
+  if (!s) return `<a class="back" href="#/rooms/${p}?d=${S.day}">‹ Rooms</a><div class="empty">No such sensor.</div>`;
+  const its = items(), [v, hr] = lastValue(s), lv = v === null ? "None" : (sensorLevels(its)[p + "|" + s.id] || "Healthy");
+  const mine = its.filter(x => x.plant === p && (x.slow ? x.src.sensor === s.id : (x.src.sensors || []).includes(s.id)));
+  const fcv = s.forecast_72.fc.slice(0, 24).filter(x => x !== null), hiv = s.forecast_72.hi.slice(0, 24).filter(x => x !== null);
+  let h = `<a class="back" href="#/rooms/${p}?d=${S.day}">‹ Rooms</a><div class="panel">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${chip(lv)}</div>
+    <h1 style="margin:10px 0 2px">${NM(s.name, p + "|" + s.id)}</h1><div class="muted">Plant ${p}</div>
+    <div class="big">${N(v, s.unit, `cur|${p}|${s.id}`)}${v === null ? "" : ` <span class="muted small" style="font-weight:400">at ${T(hh(hr), `curh|${p}|${s.id}`)}, normally ${N(s.expected[hr], s.unit, `sn|${p}|${s.id}|${hr}`)}</span>`}</div>
+    ${fcv.length ? `<div>Tomorrow: likely up to ${N(Math.max(...fcv), s.unit, `fmax|${p}|${s.id}|fc`)}, could reach ${N(Math.max(...hiv), s.unit, `fmax|${p}|${s.id}|hi`)}</div>` : `<div class="muted">No forecast for this sensor.</div>`}
+    <div class="chart" id="achart" data-p="${p}" data-s="${esc(s.id)}" data-mode="72"></div></div>`;
+  if (mine.length) h += `<h2>Alerts on this sensor</h2><div class="cards">${mine.map(card).join("")}</div>`;
+  return h + `<details class="more"><summary>More details</summary><div class="panel">${hourTable(p, s, fcv.length > 0)}</div></details>`;
+}
+function viewDetectors() {
+  const am = S.data.ammonia, line = ammoniaLine(items());
+  const CAL = {"overdue": ["Attention", "Calibration overdue"], "due soon": ["Watch", "Due soon"], "in date": ["Healthy", "In date"], "not known": ["None", "Not known"]};
+  let h = `<h1>Gas detectors</h1><div class="filters" role="group" aria-label="Plant">${plantFilter("nh3")}</div>
+    <div class="line">${chip(line.level)}<span class="txt">${line.html}</span></div>`;
+  for (const p of PLANTS) {
+    h += `<h2>Plant ${p}</h2><div class="list">`;
+    for (const d of am.detectors.filter(d => d.plant === "Plant " + p)) {
+      const [lvl, word] = CAL[d.calibration];
+      h += `<div class="det"><div><div class="id">${NM(d.id, "det|" + d.id)}</div><div class="loc">${NM(d.location, "loc|" + d.id)}</div>
+        ${d.readings_today ? `<div class="small">Today: ${N(d.readings_today, "count", "nh3n|" + d.id)} reading${d.readings_today > 1 ? "s" : ""}, up to ${N(d.peak_today, "ppm", "nh3pk|" + d.id)}</div>` : ""}</div>
+        <div class="cal">${chip(lvl, word)}<div>Calibrated ${T(fdate(d.last_calibration), "cal|" + d.id + "|last")}</div><div>Due ${T(fdate(d.calibration_due), "cal|" + d.id + "|due")}</div></div></div>`;
+    }
+    h += `</div>`;
+  }
+  if (am.readings.length) h += `<h2>Readings today</h2><div class="tablewrap"><table><thead><tr><th>Time</th><th>Detector</th><th class="r">Peak</th><th class="r">Minutes</th></tr></thead><tbody>` +
+    am.readings.map((r, i) => `<tr><td>${T(r.time, "nh3t|" + i)}</td><td>${NM(r.detector, "det|" + r.detector)}</td><td class="r">${N(r.ppm, "ppm", "nh3ppm|" + i)}</td><td class="r">${N(r.minutes, "count", "nh3min|" + i)}</td></tr>`).join("") + `</tbody></table></div>`;
+  return h + `<p class="small muted">Calibration records as of ${T(fdate(am.calibration_as_of), "calasof")}.</p>`;
+}
+
+// ---------- Data (admins) ----------
+const REP = {received: ["Healthy", "Received"], missing: ["Attention", "Missing"], unreadable: ["Critical", "Couldn't be read"]};
+function viewData() {
+  if (!S.server) return `<h1>Data</h1><div class="msg">Upload, status and re-run need the local server. Start it with <code>python server.py</code> and open the address it prints.</div>`;
+  const st = S.status, run = st.run || {}, lr = st.last_run, nt = st.night, busy = run.state === "running";
+  let h = `<h1>Data</h1><div class="cols"><div>
+    <div class="panel"><h2 style="margin-top:0">Upload a night</h2>
+    <label class="f" for="files">Export files, one per plant (.txt)</label><input type="file" id="files" multiple accept=".txt,text/plain">
+    <label class="f" for="night">Night (optional; read from the file names)</label><input type="date" id="night">
+    <p><button class="btn primary" id="upload" ${busy ? "disabled" : ""}>Upload and run</button></p><div id="upmsg"></div></div>
+    <div class="panel" style="margin-top:12px"><h2 style="margin-top:0">Run</h2>`;
+  if (busy) h += `<div class="msg" id="running">Running ${T(fday(run.date), "run|date")}… about a minute.</div>`;
+  if (lr) h += `<div>Last run: ${T(fday(lr.date), "last|date")}, finished ${T(lr.finished.slice(0, 16), "last|finished")}${lr.seconds !== null && lr.seconds !== undefined ? ` in ${N(lr.seconds, "count", "last|seconds")} s` : ""}
+      ${lr.ok ? chip("Healthy", "Done") : chip("Critical", "Failed")}</div>${lr.ok ? "" : `<pre class="small" style="white-space:pre-wrap">${esc(lr.message)}</pre>`}`;
+  h += `<p>Latest night in the data: <b>${st.latest_night ? T(fday(st.latest_night), "latest") : "none"}</b></p>
+    <p><button class="btn" id="rerun" ${busy || !st.latest_night ? "disabled" : ""}>Re-run this night</button></p>
+    <p class="small muted">Only the latest night can be re-run here: an earlier night would be judged with later nights already in the data.</p><div id="rerunmsg"></div></div>
+    <p><a class="btn" href="analyst.html#${S.day}">Analyst view</a></p></div><div>`;
+  if (nt) {
+    h += `<div class="panel"><h2 style="margin-top:0">Reports for ${T(fday(nt.date), "night|date")}</h2>
+      <div class="small muted">From ${esc(nt.source || "no files")}${nt.package ? `; morning package written ${T(nt.package.written.slice(0, 16), "night|written")}` : ""}</div>`;
+    for (const p of PLANTS) {
+      const pl = nt.plants[p];
+      h += `<h2>Plant ${p}</h2>` + pl.reports.map((r, i) => `<div class="rep"><div><div class="nm">${NM(r.report, "report")}</div>
+          ${r.note ? `<div class="nt">${T(r.note, `repnote|${p}|${i}`)}</div>` : ""}</div><div>${chip(...REP[r.state])}
+          ${r.state === "received" ? `<div class="nt" style="text-align:right">${N(r.points, "count", `rep|${p}|${i}`)} points</div>` : ""}</div></div>`).join("");
+      h += pl.files.map((f, i) => `<div class="nt">${NM(f.name, "file")} · ${N(Math.max(1, Math.round(f.bytes / 1024)), "count", `filekb|${p}|${i}`)} KB${f.set_aside ? " · set aside" : ""}</div>`).join("");
+      h += pl.notes.map((n, i) => `<div class="nt">${T(n, `pnote|${p}|${i}`)}</div>`).join("");
+    }
+    h += `</div>`;
+  }
+  return h + `</div></div>`;
+}
+async function postJSON(url, opts) {
+  const r = await fetch(url, opts), b = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(b.error || `error ${r.status}`);
+  return b;
+}
+async function doUpload() {
+  const fi = $("#files"), msg = $("#upmsg");
+  if (!fi.files.length) { msg.innerHTML = `<div class="msg bad">Choose the export files first.</div>`; return; }
+  const fd = new FormData();
+  for (const f of fi.files) fd.append("files", f);
+  if ($("#night").value) fd.append("date", $("#night").value);
+  $("#upload").disabled = true; msg.innerHTML = `<div class="msg">Uploading…</div>`;
+  try {
+    const b = await postJSON("upload", {method: "POST", body: fd});
+    await refreshStatus(); await render(); pollRun();
+    $("#upmsg").innerHTML = `<div class="msg good">Received ${N(b.files.length, "count", "up|files")} file${b.files.length > 1 ? "s" : ""}. Running ${T(fday(b.started), "up|date")}.${b.warning ? " " + esc(b.warning) : ""}</div>`;
+  } catch (e) { msg.innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; $("#upload").disabled = false; }
+}
+async function doRerun() {
+  try { await postJSON(`rerun?date=${encodeURIComponent(S.status.latest_night)}`, {method: "POST"}); await refreshStatus(); await render(); pollRun(); }
+  catch (e) { $("#rerunmsg").innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
+}
+async function refreshStatus() { try { S.status = await getJSON("status"); } catch (_) {} }
+function pollRun() {
+  clearTimeout(S.poll);
+  S.poll = setTimeout(async () => {
+    await refreshStatus();
+    if (S.status.run && S.status.run.state === "running") { pollRun(); return; }
+    // The run ended: reload the day list and show the night that ran.
+    S.days = await getJSON("data/days.json"); S.data = null; S.day = null;
+    const r = parseRoute(), d = S.status.last_run ? S.status.last_run.date : null;
+    if (r.parts[0] === "data" && d && r.d !== d) location.hash = `/data?d=${d}`; else await render();
+  }, 2000);
+}
+
+// ---------- Print ----------
+function viewPrint() {
+  const its = items(), am = ammoniaLine(its), fw = forecastWatch();
+  let h = `<div class="noprint" style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><a class="back" href="#/today?d=${S.day}">‹ Today</a><button class="btn" id="printnow">Print</button></div>
+    <h1>Daily summary · ${T(fday(S.day), "pday")}</h1><p class="small muted">${esc($("#realtag").textContent)}.</p><div class="tiles">`;
+  for (const p of PLANTS) {
+    const pl = S.data.plants[p], mine = its.filter(x => x.plant === p);
+    h += `<div class="tile L-${pl.status}"><div class="row"><span class="nm">Plant ${p}</span>${chip(pl.status)}</div>
+      <div class="ct">${N(mine.filter(x => x.group === "todo").length, "count", "cnt|todo|" + p)} to do · ${N(mine.filter(x => x.group === "open").length, "count", "cnt|open|" + p)} still open</div></div>`;
+  }
+  h += `</div><h2>Ammonia safety</h2><div class="line">${chip(am.level)}<span class="txt">${am.html}</span></div>`;
+  const sect = (g, t) => {
+    const xs = its.filter(x => x.group === g); if (!xs.length) return "";
+    return `<h2>${t}</h2><div class="tablewrap"><table><thead><tr><th>Level</th><th>What</th><th>Where</th><th>When</th><th>Reading</th><th>Update</th></tr></thead><tbody>` +
+      xs.map(x => `<tr><td>${chip(x.level)}</td><td>${C(x.f.title)}</td><td>${NM(x.f.room, "room|" + x.id)}, Plant ${esc(x.plant)}</td><td>${whenHTML(x)}</td><td>${lineHTML(x)}</td><td>${ackHTML(x)}</td></tr>`).join("") + `</tbody></table></div>`;
+  };
+  h += sect("todo", "New today") + sect("open", "Already known, still open") + sect("done", "Done");
+  h += `<h2>${C("Cold rooms forecast above 41°F tomorrow")}</h2>` + (fw.length ? `<table><tbody>` + fw.map(w =>
+    `<tr><td>${NM(w.s.name, w.p + "|" + w.s.id)}, Plant ${w.p}</td><td>likely up to ${N(w.fcMax, "degF", `fmax|${w.p}|${w.s.id}|fc`)}, could reach ${N(w.hiMax, "degF", `fmax|${w.p}|${w.s.id}|hi`)}</td></tr>`).join("") + `</tbody></table>` : `<p>None.</p>`);
+  return h;
+}
+
+// ---------- chart ----------
+// One sensor: today's reading (line) against its normal range (band), and on the room screen the next 72 hours of
+// forecast (P50 line, P10-P90 band). Cold rooms also show the 41°F limit. Crosshair tooltip on hover and touch.
+function drawChart(el) {
+  const p = el.dataset.p, s = sensorOf(p, el.dataset.s), with72 = el.dataset.mode === "72";
+  const n = with72 ? 96 : 24, W = Math.max(260, el.clientWidth), H = W < 500 ? 210 : 260, L = 40, R = 10, Tp = 18, B = 24;
+  const today = s.values, lo = s.expected.map((e, i) => e === null || s.band[i] === null ? null : +(e - s.band[i]).toFixed(1)),
+        hi = s.expected.map((e, i) => e === null || s.band[i] === null ? null : +(e + s.band[i]).toFixed(1));
+  const f = s.forecast_72, hasFc = with72 && f.fc.some(v => v !== null), cold = s.role === "cold_room";
+  const all = [...today, ...lo, ...hi, ...(hasFc ? [...f.lo, ...f.hi, ...f.fc] : [])].filter(v => v !== null);
+  if (!all.length) { el.innerHTML = `<div class="empty">No readings to draw.</div>`; return; }
+  let y0 = Math.min(...all), y1 = Math.max(...all);
+  if (cold && y1 > 33 && y0 < 49) { y0 = Math.min(y0, 41); y1 = Math.max(y1, 41); }
+  const pad = Math.max((y1 - y0) * 0.08, 0.5); y0 -= pad; y1 += pad;
+  const X = i => L + (W - L - R) * i / (n - 1), Y = v => Tp + (H - Tp - B) * (1 - (v - y0) / (y1 - y0));
+  const path = (arr, off = 0) => { let d = "", on = false; arr.forEach((v, i) => { if (v === null) { on = false; return; } d += (on ? "L" : "M") + X(i + off).toFixed(1) + " " + Y(v).toFixed(1); on = true; }); return d; };
+  const band = (a, b, off) => { let out = "", seg = []; const flush = () => { if (seg.length > 1) out += "M" + seg.map(i => X(i + off).toFixed(1) + " " + Y(a[i]).toFixed(1)).join("L") + "L" + seg.slice().reverse().map(i => X(i + off).toFixed(1) + " " + Y(b[i]).toFixed(1)).join("L") + "Z"; seg = []; };
+    a.forEach((v, i) => { if (v === null || b[i] === null) flush(); else seg.push(i); }); flush(); return out; };
+  const step = [0.5, 1, 2, 5, 10, 20, 25, 50, 100].find(t => (y1 - y0) / t <= 5) || 200;
+  let g = "";
+  for (let v = Math.ceil(y0 / step) * step; v <= y1; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)" data-axis>${+v.toFixed(1)}</text>`;
+  for (let d = 0; d < (with72 ? 4 : 1); d++) {
+    if (d) g += `<line x1="${X(d * 24)}" x2="${X(d * 24)}" y1="${Tp}" y2="${H - B}" stroke="var(--axis)"/>`;
+    g += `<text x="${X(d * 24) + 3}" y="${Tp - 5}" font-size="11" fill="var(--muted)" data-axis>${d === 0 ? "Today" : WD[dt(addDays(S.day, d)).getDay()]}</text>`;
+  }
+  for (const i of (with72 ? [0, 12, 24, 36, 48, 60, 72, 84, 95] : [0, 6, 12, 18, 23]))
+    g += `<text x="${X(i)}" y="${H - 7}" text-anchor="middle" font-size="11" fill="var(--muted)" data-axis>${String(i % 24).padStart(2, "0")}</text>`;
+  let win = "";
+  if (el.dataset.win) {
+    const [a, b] = el.dataset.win.split("|");
+    if (a.slice(0, 10) <= S.day && b.slice(0, 10) >= S.day) {
+      const s0 = a.slice(0, 10) === S.day ? +a.slice(11, 13) : 0, s1 = b.slice(0, 10) === S.day ? +b.slice(11, 13) : 23;
+      win = `<rect x="${X(Math.max(0, s0 - 0.5))}" y="${Tp}" width="${Math.max(4, X(Math.min(23, s1 + 0.5)) - X(Math.max(0, s0 - 0.5)))}" height="${H - Tp - B}" fill="var(--c, var(--att))" opacity=".14"/>`;
+    }
+  }
+  const lim = cold ? `<line x1="${L}" x2="${W - R}" y1="${Y(41)}" y2="${Y(41)}" stroke="var(--crit)" stroke-width="1"/><text x="${W - R}" y="${Y(41) - 4}" text-anchor="end" font-size="11" fill="var(--ink2)" data-axis>41°F limit</text>` : "";
+  const fcPart = hasFc ? `<path d="${band(f.lo, f.hi, 24)}" fill="var(--fc)" opacity=".16"/><path d="${path(f.fc, 24)}" fill="none" stroke="var(--fc)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : "";
+  const [lv, lh] = lastValue(s);
+  const end = lv !== null ? `<circle cx="${X(lh)}" cy="${Y(lv)}" r="4" fill="var(--series)" stroke="var(--surface)" stroke-width="2"/>` : "";
+  const plot = {sensor: p + "|" + s.id, today, normal: s.expected, lo, hi, fc: hasFc ? f.fc : null, fc_lo: hasFc ? f.lo : null, fc_hi: hasFc ? f.hi : null};
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(s.name)}: today's readings against the normal range${hasFc ? " and the next 72 hours forecast" : ""}" data-plot="${esc(JSON.stringify(plot))}">
+    ${g}${win}<path d="${band(lo, hi, 0)}" fill="var(--normal)" opacity=".2"/><path d="${path(s.expected)}" fill="none" stroke="var(--normal)" stroke-width="1"/>
+    ${lim}${fcPart}<path d="${path(today)}" fill="none" stroke="var(--series)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${end}
+    <line class="xh" y1="${Tp}" y2="${H - B}" stroke="var(--ink2)" stroke-width="1" visibility="hidden"/><rect x="${L}" y="${Tp}" width="${W - L - R}" height="${H - Tp - B}" fill="transparent" class="hit"/></svg>
+    <div class="tip"></div>
+    <div class="legend"><span><i style="border-color:var(--series)"></i>Reading</span><span><i class="band" style="background:color-mix(in srgb,var(--normal) 40%,transparent)"></i>Normal range</span>${hasFc ? `<span><i style="border-color:var(--fc)"></i>Forecast, shaded: likely range</span>` : ""}${cold ? `<span><i style="border-color:var(--crit)"></i>${C("41°F limit")}</span>` : ""}</div>`;
+  const svg = el.querySelector("svg"), tip = el.querySelector(".tip"), xh = el.querySelector(".xh"), hit = el.querySelector(".hit");
+  const show = ev => {
+    const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(n - 1, Math.round((x - L) / (W - L - R) * (n - 1)))), u = s.unit;
+    xh.setAttribute("x1", X(i)); xh.setAttribute("x2", X(i)); xh.setAttribute("visibility", "visible");
+    const rows = i < 24 ? [`<b>${esc(fmt(today[i], u))}</b> <span class="k" style="border-color:var(--series)"></span>reading`, `normal ${esc(fmt(s.expected[i], u))} (${esc(fmt(lo[i], u))} to ${esc(fmt(hi[i], u))})`]
+      : [`<b>${esc(fmt(f.fc[i - 24], u))}</b> <span class="k" style="border-color:var(--fc)"></span>forecast`, `likely ${esc(fmt(f.lo[i - 24], u))} to ${esc(fmt(f.hi[i - 24], u))}`];
+    const dd = Math.floor(i / 24);
+    tip.innerHTML = `<div class="muted">${dd ? esc(fday(addDays(S.day, dd))) : "Today"} ${hh(i % 24)}</div>` + rows.join("<br>");
+    tip.style.display = "block";
+    tip.style.left = Math.min(Math.max(0, X(i) * r.width / W + 10), r.width - tip.offsetWidth) + "px"; tip.style.top = "0px";
+  };
+  hit.addEventListener("pointermove", show); hit.addEventListener("pointerdown", show);
+  hit.addEventListener("pointerleave", () => { tip.style.display = "none"; xh.setAttribute("visibility", "hidden"); });
+}
+
+// ---------- events ----------
+function lsGet(k) { try { return localStorage.getItem("ccf|" + k); } catch (_) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem("ccf|" + k, v); } catch (_) {} }
+function after(screen, a1) {
+  const ch = $("#achart"); if (ch) drawChart(ch);
+  if (screen === "alert") {
+    document.querySelectorAll("#steps li").forEach(li => {
+      const toggle = () => {
+        const done = new Set(JSON.parse(lsGet("steps|" + a1) || "[]")), i = +li.dataset.i;
+        done.has(i) ? done.delete(i) : done.add(i); lsSet("steps|" + a1, JSON.stringify([...done]));
+        li.classList.toggle("done", done.has(i)); li.setAttribute("aria-checked", done.has(i));
+      };
+      li.addEventListener("click", toggle); li.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(); } });
+    });
+    document.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => saveAck(a1, b.dataset.act)));
+  }
+  if (screen === "data" && S.server) {
+    const u = $("#upload"); if (u) u.addEventListener("click", doUpload);
+    const r = $("#rerun"); if (r) r.addEventListener("click", doRerun);
+    if (S.status.run && S.status.run.state === "running") pollRun();
+  }
+  if (screen === "print") { const b = $("#printnow"); if (b) b.addEventListener("click", () => window.print()); }
+}
+async function saveAck(id, action) {
+  const who = $("#who").value.trim(); lsSet("who", who);
+  try {
+    await postJSON("acks", {method: "POST", headers: {"Content-Type": "application/json"},
+                            body: JSON.stringify({id, action, note: $("#note").value.trim(), name: who, date: S.day})});
+    await loadAcks(); await render();
+    $("#ackmsg").innerHTML = `<div class="msg good">Saved.</div>`;
+  } catch (e) { $("#ackmsg").innerHTML = `<div class="msg bad">Not saved: ${esc(e.message)}</div>`; }
+}
+function step(k) {
+  const i = S.days.findIndex(x => x.date === S.day), j = Math.max(0, Math.min(S.days.length - 1, i + k)), r = parseRoute();
+  const sc = r.parts[0] === "alert" ? "todo" : (r.parts.map(encodeURIComponent).join("/") || "today");
+  location.hash = `/${sc}?d=${S.days[j].date}`;
+}
+$("#prev").addEventListener("click", () => step(-1));
+$("#next").addEventListener("click", () => step(1));
+let resizeT;
+window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { const ch = $("#achart"); if (ch) drawChart(ch); }, 150); });
+window.addEventListener("hashchange", () => render().then(() => window.scrollTo(0, 0)).catch(showError));
+function showError(e) { $("#main").innerHTML = `<div class="msg bad">Could not load the data (${esc(e.message)}).</div>`; }
+loadIndex().then(render).catch(showError);
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+metric,value,note
+events_caught,15/17,
+targets_met,15/17,
+E01_first_alert,2026-06-09,days after start 0; level Critical
+E02_first_alert,2026-06-09,days after start 0; level Critical
+E03_first_alert,2026-06-01,days after start 0; level Critical
+E04_first_alert,2026-09-16,days after start 9; level Watch
+E05_first_alert,2026-06-30,days after start 0; level Attention
+E06_first_alert,2026-08-08,days after start -1; level Attention
+E09_first_alert,2026-07-07,days after start 1; level Attention
+E10_first_alert,2026-08-19,days after start 18; level Attention
+E11_first_alert,2026-04-01,days after start 0; level Attention
+E14_first_alert,2026-08-19,days after start 0; level Critical
+E16_first_alert,missed,weak
+E17_first_alert,2026-09-14,days after start 0; level Watch
+E18_first_alert,missed,weak
+E20_first_alert,2026-08-29,days after start 0; level Attention
+E23_first_alert,2026-06-25,days after start 0; level Attention
+E24_first_alert,2026-06-02,days after start 1; level Attention
+E25_first_alert,2026-09-08,days after start 38; level Watch
+should_not_wrong_alerts_total,0,8 cases
+E07_wrong_alerts,0,
+E08_wrong_alerts,0,
+E12_wrong_alerts,0,
+E13_wrong_alerts,0,
+E15_wrong_alerts,0,
+E19_wrong_alerts,0,
+E21_wrong_alerts,0,
+E22_wrong_alerts,0,
+false_alerts_per_week_A,1.4,18 alerts Jul-Sep
+false_alerts_june_real_A,8,
+false_alerts_per_week_B,0.3,4 alerts Jul-Sep
+false_alerts_june_real_B,10,
+false_alerts_per_week_C,1.2,16 alerts Jul-Sep
+false_alerts_june_real_C,6,
+false_alerts_june_real_total,24,
+ops_exceptions_per_week_A,1.5,20 grouped receipt/dock alerts Jul-Sep
+total_alerts_per_week_A,4.6,"60 notifying alerts Jul-Sep, all families"
+ops_exceptions_per_week_B,3.3,44 grouped receipt/dock alerts Jul-Sep
+total_alerts_per_week_B,4.0,"53 notifying alerts Jul-Sep, all families"
+ops_exceptions_per_week_C,0.8,10 grouped receipt/dock alerts Jul-Sep
+total_alerts_per_week_C,2.3,"30 notifying alerts Jul-Sep, all families"
+forecast_better_than_copy_yesterday_test_pct,35.0,"MAE naive 2.39, boosted 1.56"
+forecast_better_than_copy_yesterday_validate_pct,16.0,"MAE naive 4.17, boosted 3.50"
+alerts_A4_growing_leak,5,"ammonia; 1 new; A 5, B 0, C 0"
+alerts_A5_possible_loss,5,"ammonia; 1 new; A 5, B 0, C 0"
+alerts_A6_calibration_overdue,1,"ammonia; 1 new; A 0, B 1, C 0"
+alerts_comp_trip,2,"controller; 2 new; A 0, B 2, C 0"
+alerts_drift,10,"controller; 10 new; A 5, B 0, C 5"
+alerts_food_safety,505,"controller; 34 new; A 497, B 0, C 8"
+alerts_peak_rising,7,"controller; 7 new; A 6, B 0, C 1"
+alerts_peak_trend,7,"controller; 7 new; A 6, B 0, C 1"
+alerts_plant_event,26,"controller; 20 new; A 10, B 11, C 5"
+alerts_receiver,1,"controller; 1 new; A 1, B 0, C 0"
+alerts_sudden,189,"controller; 87 new; A 86, B 53, C 50"
+alerts_dock_door_open_long,81,"operations; 61 new; A 44, B 22, C 15"
+alerts_dock_door_repeated,1,"operations; 1 new; A 1, B 0, C 0"
+alerts_receipt_temp_out_of_spec,36,"operations; 36 new; A 2, B 34, C 0"
+alerts_setpoint_offset,5,"setpoint; 5 new; A 2, B 3, C 0"
+review_items_agreed,76/98,"50 with an alert, 16 as standing item or notice, 10 as information in the review"
+review_items_missed_by_us,22,
+our_review_day_alerts_agreed,34/36,notifying alerts on the 6 review days
+our_review_day_alerts_extra,2,
+review_plant_status_same,7/18,
+data_health_notices_report_missing,43,not alerts

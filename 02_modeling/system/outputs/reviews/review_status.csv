@@ -1,0 +1,19 @@
+date,plant,reviewer_status,our_status,reports_received,reports_expected
+2026-06-01,A,Attention,Attention,2,2
+2026-06-01,B,Attention,Watch,6,6
+2026-06-01,C,Attention,Healthy,1,1
+2026-06-02,A,Attention,Watch,2,2
+2026-06-02,B,Watch,Healthy,2,6
+2026-06-02,C,Watch,Watch,1,1
+2026-06-04,A,Attention,Watch,2,2
+2026-06-04,B,Watch,Watch,2,6
+2026-06-04,C,Attention,Watch,1,1
+2026-06-09,A,Attention,Critical,2,2
+2026-06-09,B,Attention,Critical,5,6
+2026-06-09,C,Watch,Attention,1,1
+2026-06-25,A,Watch,Attention,2,2
+2026-06-25,B,Watch,Watch,6,6
+2026-06-25,C,Attention,Attention,1,1
+2026-06-30,A,Attention,Attention,2,2
+2026-06-30,B,Attention,Watch,6,6
+2026-06-30,C,No data,No data,0,1
