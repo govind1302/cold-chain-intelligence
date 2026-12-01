@@ -545,6 +545,69 @@ No detection rule, threshold or model changed (frozen v3.2; `freeze_check.py`). 
   - Found and fixed while testing: `/status` failed when a night had a file set aside (a variable named like a function);
     the third step for cold rooms was split on screen; one footer date was not tagged.
 
+## Candidate v3.3: re-baseline fix and strict scoring (NOT approved, NOT frozen)
+Frozen v3.2 is unchanged in `frozen/`. `freeze_check.py` warns that `expected.py` and `detect.py` differ from v3.2, and
+`run_night.py` and `tools/run_sim.py` (without `--candidate`) refuse to run these rules until the project lead approves a
+version. Scorecards: `outputs/scorecard_v3_2_rescored.csv` (v3.2 alerts, with the strict score added) and
+`outputs/scorecard_v3_3_candidate.csv` (= `scorecard_current.csv` on this branch).
+
+### 1. Bug fixed: "re-baseline after 7 days" took about 16 weeks (`expected.py`)
+The rolling baseline does not learn hours with |z| > 3.5, and the table above says it re-baselines after 7 rejected days
+in a row. In v3.2, after 7 rejected days it added only the latest day to the window and started counting again. With a
+20-day weekday window (8-day weekend window) the median needs 11 (5) new days to move, so a lasting +8F change kept
+alerting for 80 weekdays (about 16 weeks) on synthetic data, not 7 days.
+- Effect on real data: the Plant A engine-room weekend baseline stayed near 70F in July-August while the room ran
+  78-81F (weekday baseline 78-80F). About half of all weekend hours were beyond the band (53.7%; weekdays 7.8%). 15 of
+  Plant A's 18 July-September false alerts were that engine room, all on a Saturday or Sunday. Plant C 3-Lane Chiller and
+  the Plant B spirals show the same weekday/weekend gap (smaller).
+- Fix: when a value is rejected for the 7th day in a row, all 7 rejected days are added to the window at once.
+  Weekend engine-room hours beyond the band: 53.7% -> 18.3%.
+- Same issue in the daily-peak rule (`detect.py`, peak_rising): an abnormal peak was never learned, so a lasting change
+  kept the normal stuck (the QFM 02:45 peak normal stayed at 22.6F through July). It now uses the same 7-day rule.
+- Trade-off (intended by the design): a fault that lasts longer than 7 days becomes the new normal for the hourly sudden
+  rule and peak_rising. The rules that compare with fixed references keep watching it: food safety (41F), drift (EWMA
+  against the April-May normal), peak_trend, setpoint offset, compressor health.
+
+### 2. Strict scoring next to the standard score (`score.py`, `scorecard.py`)
+The standard score counts an event as caught when ANY alert touches its sensors in its window, including standing items
+and explained alerts that notify no one, and for whole-plant events (E01, E02, E14) any hourly alert at that plant that
+day. Strict scoring (`STRICT_POINTS`): only notifying alerts count; whole-plant events need the event's own sensor
+(E01 the receiver, E02/E14 the compressor trip); a "standing item" target also needs a notifying alert. Outputs:
+`score_strict_should_alert.csv`, `score_strict_false_alerts.csv`, and both false-alert lists (`score_false_alert_list.csv`,
+`score_strict_false_alert_list.csv`).
+Result: v3.2 is 17/17 under strict scoring too (every event has at least one notifying alert on its sensor); strict
+real-June false alerts are 25 against 24 (one Plant A June 9 alert no longer matches E01). The windows themselves are
+still wide (up to six months), so a notifying alert caused by something else in the window still counts; E06 is the
+example (most of its v3.2 matches were weekend engine-room alerts from bug 1).
+
+### Results: v3.2 vs candidate v3.3
+| Check | v3.2 | v3.3 candidate |
+|---|---|---|
+| Real: events caught / targets met (standard; strict) | 17/17, 17/17; 17/17, 17/17 | 17/17, 17/17; 17/17, 17/17 |
+| Real: should-not cases (8) | 0 wrong alerts | 0 wrong alerts |
+| Real: false alerts per week Jul-Sep (A / B / C) | 1.4 / 0.4 / 1.2 | **0.3 / 0.3 / 1.1** |
+| Real: total alerts per week Jul-Sep (A / B / C) | 4.6 / 4.3 / 2.3 | 3.3 / 4.1 / 2.2 |
+| Real: false alerts real June (standard; strict) | 24; 25 | 24; 25 |
+| Real: E06 first alert | 08-08 (a Saturday, before the fan event) | 08-15 (6 days after start) |
+| Real: reviewer items we also show | 76/98 | 74/98 (lost: Plant A engine room "above setpoint, partly weather" 06-01 and "avg 78.5F" 06-09) |
+| Real: our review-day alerts the reviewer also flagged; plant status same | 34/36; 7/18 | 34/36; 7/18 |
+| Bench v3 open2 (seed 11): caught / must-not wrong | 36/45, 1/18 | 36/45 (same faults, same lead times), 1/18 |
+| Bench v3 open2: false alerts per week (A / B / C) | 1.7 / 0.2 / 0.2 | 1.7 / 0.0 / 0.2 |
+| Forecast 24 h Jul-Sep, better than the rolling normal | 18.8% | 17.3% (the rolling normal itself improved; forecast MAE 1.51 -> 1.52) |
+
+- The two lost reviewer items were engine-room "Watch/Attention" notes on 06-01 and 06-09 (75.6F and 78.5F averages,
+  the reviewer calls the first "partly weather"); they were caught only because the engine-room baseline was too low.
+- Plant C's remaining false alerts are mostly 3-Lane Chiller (8 of 15), on weekends and weekdays; not explained by this fix.
+- Not run: blind2 (its labels are kept outside the repo by the project lead). Run it with `--candidate` before approval:
+  `python tools/run_sim.py --run blind2 --out v3_3 --candidate` then `tools/score_sim.py ... --labels ~/cci_blind_labels/blind2_labels.csv`.
+
+### Found while testing (pre-existing in v3.2, not changed here)
+Food-safety alerts ARE explained away by sanitation windows, against the rule above ("food-safety alerts are never
+explained away"): `detect.py` `context()` marks an event "explained: sanitation window" when all its sensors are washdown
+rooms, without checking the rule. v3.2: 50 food-safety events explained this way, 40 of them UC-7 Ready To Eat alone
+(v3.3: 56, because 6 UC-7 breaches are no longer merged with the weekend engine-room alerts). They do not notify. Needs a
+decision: either the text or the code is wrong.
+
 ## Limits (say these out loud)
 1. Rules were refined after looking at July-September results. Each fix is general (equipment state, practical size,
    deliveries, docks, chronic rooms), not tuned to a single event, but July-September numbers are still optimistic.

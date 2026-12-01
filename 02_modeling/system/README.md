@@ -1,5 +1,9 @@
 # Cold Chain Intelligence: models (02_modeling/system)
 
+> **Branch `models/v3.3-candidate`:** `expected.py` and `detect.py` carry the proposed v3.3 re-baseline fix and `score.py`
+> adds strict scoring (see MODEL_CARD.md, "Candidate v3.3"). Not approved or frozen: `run_all.py` ends with a freeze
+> warning, and `run_night.py` / `tools/run_sim.py` (without `--candidate`) refuse these rules until a version is approved.
+
 ## Quick start for teammates
 1. **Install** (Python 3.13, from the repo root): `pip install -r requirements.txt`
 2. **Rebuild everything** (from `02_modeling/system`, about 5 to 10 minutes): `python run_all.py`. It reads

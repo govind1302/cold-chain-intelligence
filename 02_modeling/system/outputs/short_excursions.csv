@@ -349,7 +349,7 @@ A,2026-07-17,uc_9_10_cooler,UC-9/10 Cooler,degF,short spike above 41F,high,42.4,
 A,2026-07-17,v4_liquid_level,V4 Liquid Level,pct_level,short rise,high,37.59,10:00,25.05,6.3,37.6,25.2,information,
 A,2026-07-18,uc_3_4_pre_weigh,UC-3/4 Pre-Weigh,degF,short spike above 41F,high,54.33,03:15,53.75,0.6,53.0,54.1,part of an alert,food_safety;sudden
 A,2026-07-18,uc_6_ready_to_eat,UC-6 Ready To Eat,degF,short spike above 41F,high,44.56,03:00,40.3,3.0,44.6,43.9,part of an alert,food_safety
-A,2026-07-18,uc_7_ready_to_eat,UC-7 Ready To Eat,degF,short spike above 41F,high,42.14,01:15,37.5,5.2,40.5,41.6,part of an alert,"food_safety,sudden"
+A,2026-07-18,uc_7_ready_to_eat,UC-7 Ready To Eat,degF,short spike above 41F,high,42.14,01:15,37.5,5.2,40.5,41.6,part of an alert,food_safety
 A,2026-07-19,uc_3_4_pre_weigh,UC-3/4 Pre-Weigh,degF,short spike above 41F,high,41.06,02:30,54.099999999999994,-22.0,40.0,39.6,information,
 A,2026-07-19,uc_6_ready_to_eat,UC-6 Ready To Eat,degF,short spike above 41F,high,41.55,15:00,40.2,2.0,41.5,41.1,part of an alert,food_safety
 A,2026-07-19,v4_liquid_level,V4 Liquid Level,pct_level,short rise,high,35.71,06:00,25.15,5.3,35.7,25.4,information,
@@ -408,7 +408,7 @@ A,2026-07-31,v4_liquid_level,V4 Liquid Level,pct_level,short rise,high,37.65,08:
 A,2026-08-01,hpr_v1_level,HPR V1 Level,pct_level,short dip,low,19.95,07:00,28.85,-4.5,19.9,23.0,information,
 A,2026-08-01,uc_3_4_pre_weigh,UC-3/4 Pre-Weigh,degF,short spike above 41F,high,54.55,04:30,39.0,21.0,54.0,44.6,part of an alert,food_safety;sudden
 A,2026-08-01,uc_6_ready_to_eat,UC-6 Ready To Eat,degF,short spike above 41F,high,45.06,04:02,43.849999999999994,1.5,45.1,41.6,part of an alert,food_safety
-A,2026-08-01,uc_7_ready_to_eat,UC-7 Ready To Eat,degF,short spike above 41F,high,41.69,01:30,37.45,4.8,39.8,41.3,part of an alert,"food_safety,sudden"
+A,2026-08-01,uc_7_ready_to_eat,UC-7 Ready To Eat,degF,short spike above 41F,high,41.69,01:30,37.45,4.8,39.8,41.3,part of an alert,food_safety
 A,2026-08-02,uc_3_4_pre_weigh,UC-3/4 Pre-Weigh,degF,short spike above 41F,high,41.2,03:30,54.0,-10.2,41.1,39.8,information,
 A,2026-08-02,uc_6_ready_to_eat,UC-6 Ready To Eat,degF,short spike above 41F,high,42.31,18:15,40.05,3.4,41.1,41.7,part of an alert,food_safety
 A,2026-08-03,uc_3_4_pre_weigh,UC-3/4 Pre-Weigh,degF,short spike above 41F,high,43.3,20:30,40.7,3.5,42.7,42.6,part of an alert,food_safety;sudden
@@ -462,7 +462,7 @@ A,2026-08-14,uc_9_10_cooler,UC-9/10 Cooler,degF,short spike above 41F,high,41.87
 A,2026-08-14,v4_liquid_level,V4 Liquid Level,pct_level,short rise,high,33.64,09:00,25.0,4.3,33.6,25.4,information,
 A,2026-08-15,uc_3_4_pre_weigh,UC-3/4 Pre-Weigh,degF,short spike above 41F,high,54.98,01:15,48.8,9.3,49.8,53.6,part of an alert,food_safety
 A,2026-08-15,uc_6_ready_to_eat,UC-6 Ready To Eat,degF,short spike above 41F,high,45.88,01:30,41.400000000000006,2.2,44.3,45.3,part of an alert,food_safety;sudden
-A,2026-08-15,uc_7_ready_to_eat,UC-7 Ready To Eat,degF,short spike above 41F,high,42.5,04:00,39.25,1.5,42.5,39.1,part of an alert,"food_safety,sudden"
+A,2026-08-15,uc_7_ready_to_eat,UC-7 Ready To Eat,degF,short spike above 41F,high,42.5,04:00,39.25,1.5,42.5,39.1,part of an alert,food_safety
 A,2026-08-15,v4_liquid_level,V4 Liquid Level,pct_level,short rise,high,33.56,08:00,25.2,4.2,33.6,24.5,information,
 A,2026-08-16,discharge_pressure,Discharge Pressure,psig,short rise,high,172.92,16:00,162.84964200064422,5.0,172.9,169.0,information,
 A,2026-08-16,uc_6_ready_to_eat,UC-6 Ready To Eat,degF,short spike above 41F,high,42.16,14:45,40.7,2.9,40.6,42.2,part of an alert,food_safety
@@ -495,7 +495,7 @@ A,2026-08-21,uc_9_10_cooler,UC-9/10 Cooler,degF,short spike above 41F,high,41.37
 A,2026-08-22,discharge_pressure,Discharge Pressure,psig,short rise,high,169.38,16:00,153.9089576137932,7.7,169.4,163.2,information,
 A,2026-08-22,uc_3_4_pre_weigh,UC-3/4 Pre-Weigh,degF,short spike above 41F,high,56.58,01:15,48.8,8.7,51.7,55.8,part of an alert,food_safety
 A,2026-08-22,uc_6_ready_to_eat,UC-6 Ready To Eat,degF,short spike above 41F,high,45.41,02:30,39.849999999999994,9.4,45.2,44.4,part of an alert,food_safety;sudden
-A,2026-08-22,uc_7_ready_to_eat,UC-7 Ready To Eat,degF,short spike above 41F,high,42.37,04:30,39.25,1.3,41.9,39.1,part of an alert,"food_safety,plant_event,sudden"
+A,2026-08-22,uc_7_ready_to_eat,UC-7 Ready To Eat,degF,short spike above 41F,high,42.37,04:30,39.25,1.3,41.9,39.1,part of an alert,food_safety
 A,2026-08-23,uc_6_ready_to_eat,UC-6 Ready To Eat,degF,short spike above 41F,high,41.2,15:30,40.95,0.3,41.0,40.2,information,
 A,2026-08-24,uc_3_4_pre_weigh,UC-3/4 Pre-Weigh,degF,short spike above 41F,high,41.84,10:45,40.55,1.9,40.9,41.8,information,
 A,2026-08-24,uc_6_ready_to_eat,UC-6 Ready To Eat,degF,short spike above 41F,high,41.1,21:00,40.85,0.4,41.1,39.1,information,
@@ -518,7 +518,7 @@ A,2026-08-28,uc_7_ready_to_eat,UC-7 Ready To Eat,degF,short spike above 41F,high
 A,2026-08-28,v4_liquid_level,V4 Liquid Level,pct_level,short rise,high,36.73,08:30,24.95,5.9,25.2,25.0,information,
 A,2026-08-29,uc_3_4_pre_weigh,UC-3/4 Pre-Weigh,degF,short spike above 41F,high,54.68,02:00,53.2,3.0,54.7,53.6,part of an alert,food_safety
 A,2026-08-29,uc_6_ready_to_eat,UC-6 Ready To Eat,degF,short spike above 41F,high,44.81,03:30,39.7,7.7,43.4,44.1,part of an alert,food_safety;sudden
-A,2026-08-29,uc_7_ready_to_eat,UC-7 Ready To Eat,degF,short spike above 41F,high,42.2,01:45,38.9,1.7,39.9,41.9,part of an alert,"food_safety,sudden"
+A,2026-08-29,uc_7_ready_to_eat,UC-7 Ready To Eat,degF,short spike above 41F,high,42.2,01:45,38.9,1.7,39.9,41.9,part of an alert,food_safety
 A,2026-08-29,v4_liquid_level,V4 Liquid Level,pct_level,short rise,high,36.86,07:15,24.85,6.0,36.7,25.2,information,
 A,2026-08-30,uc_6_ready_to_eat,UC-6 Ready To Eat,degF,short spike above 41F,high,41.35,10:45,39.95,2.8,39.6,41.0,information,
 A,2026-08-31,uc_3_4_pre_weigh,UC-3/4 Pre-Weigh,degF,short spike above 41F,high,41.68,17:30,41.0,1.0,40.5,40.5,information,
@@ -809,44 +809,44 @@ C,2026-07-07,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high
 C,2026-07-08,front_middle_cooler,Front Middle Cooler,degF,short spike above 41F,high,41.45,11:45,36.0,2.8,34.3,41.3,information,
 C,2026-07-08,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,48.06,07:15,36.75,17.0,48.1,47.5,part of an alert,"food_safety,plant_event,sudden"
 C,2026-07-09,front_middle_cooler,Front Middle Cooler,degF,short spike above 41F,high,45.45,11:30,36.0,4.9,35.3,36.3,information,
-C,2026-07-09,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,48.34,12:45,37.0,22.7,47.8,48.0,part of an alert,"food_safety,plant_event,sudden"
+C,2026-07-09,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,48.34,12:45,37.3,10.6,47.8,48.0,part of an alert,"food_safety,plant_event,sudden"
 C,2026-07-10,bulk_cooler_1,Bulk Cooler 1,degF,short spike above 41F,high,42.39,22:45,37.150000000000006,3.9,35.2,40.0,part of an alert,"food_safety,plant_event,sudden"
 C,2026-07-10,bulk_cooler_2,Bulk Cooler 2,degF,short spike above 41F,high,42.46,22:45,37.05,4.1,35.2,40.1,part of an alert,"food_safety,plant_event,sudden"
 C,2026-07-10,front_middle_cooler,Front Middle Cooler,degF,short spike above 41F,high,46.85,14:02,36.400000000000006,5.9,46.8,35.9,information,
-C,2026-07-10,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,48.11,22:30,36.95,16.7,47.5,47.6,part of an alert,"food_safety,plant_event,sudden"
+C,2026-07-10,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,48.11,22:30,37.3,7.7,47.5,47.6,part of an alert,"food_safety,plant_event,sudden"
 C,2026-07-11,bulk_cooler_1,Bulk Cooler 1,degF,short spike above 41F,high,41.74,06:30,36.65,10.2,36.3,36.7,part of an alert,"food_safety,plant_event,sudden"
 C,2026-07-11,bulk_cooler_2,Bulk Cooler 2,degF,short spike above 41F,high,41.62,06:30,36.5,8.6,36.3,36.6,part of an alert,"food_safety,plant_event,sudden"
 C,2026-07-11,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,47.92,07:45,37.0,21.8,47.3,47.4,part of an alert,"food_safety,plant_event,sudden"
 C,2026-07-13,bulk_cooler_1,Bulk Cooler 1,degF,short spike above 41F,high,41.54,16:30,37.95,2.4,38.5,39.2,information,
 C,2026-07-13,bulk_cooler_2,Bulk Cooler 2,degF,short spike above 41F,high,41.4,16:30,37.85,2.4,38.4,39.0,information,
 C,2026-07-13,front_middle_cooler,Front Middle Cooler,degF,short spike above 41F,high,48.65,18:45,36.35,7.5,36.3,47.3,part of an alert,"food_safety,plant_event,sudden"
-C,2026-07-13,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,48.06,02:45,36.8,16.9,47.9,47.6,part of an alert,"food_safety,plant_event,sudden"
+C,2026-07-13,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,48.06,02:45,37.3,6.9,47.9,47.6,part of an alert,"food_safety,plant_event,sudden"
 C,2026-07-14,bulk_cooler_1,Bulk Cooler 1,degF,short spike above 41F,high,41.56,18:45,37.95,3.0,39.1,40.9,information,
 C,2026-07-14,bulk_cooler_2,Bulk Cooler 2,degF,short spike above 41F,high,41.47,18:45,37.8,3.1,39.0,40.9,information,
 C,2026-07-14,front_middle_cooler,Front Middle Cooler,degF,short spike above 41F,high,45.02,11:00,35.650000000000006,4.7,45.0,36.3,part of an alert,"food_safety,plant_event,sudden"
-C,2026-07-14,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,48.04,09:45,36.9,22.3,47.1,47.9,part of an alert,"food_safety,plant_event,sudden"
+C,2026-07-14,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,48.04,09:45,37.3,8.0,47.1,47.9,part of an alert,"food_safety,plant_event,sudden"
 C,2026-07-15,bulk_cooler_1,Bulk Cooler 1,degF,short spike above 41F,high,42.59,17:45,38.25,3.1,37.6,39.1,information,
 C,2026-07-15,bulk_cooler_2,Bulk Cooler 2,degF,short spike above 41F,high,42.48,17:45,38.1,3.1,37.5,38.9,information,
 C,2026-07-15,front_middle_cooler,Front Middle Cooler,degF,short spike above 41F,high,49.5,16:15,37.55,11.5,49.1,33.8,part of an alert,"food_safety,plant_event,sudden"
-C,2026-07-15,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,48.43,09:30,36.9,23.1,47.3,47.9,part of an alert,"food_safety,plant_event,sudden"
+C,2026-07-15,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,48.43,09:30,37.3,8.3,47.3,47.9,part of an alert,"food_safety,plant_event,sudden"
 C,2026-07-16,bulk_cooler_1,Bulk Cooler 1,degF,short spike above 41F,high,42.74,13:45,38.3,4.0,38.9,40.9,information,
 C,2026-07-16,bulk_cooler_2,Bulk Cooler 2,degF,short spike above 41F,high,42.67,13:45,38.25,4.0,38.8,40.9,information,
 C,2026-07-16,front_middle_cooler,Front Middle Cooler,degF,short spike above 41F,high,48.24,20:00,35.85,8.8,48.2,36.7,part of an alert,"food_safety,plant_event,sudden"
-C,2026-07-16,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,47.98,19:30,36.95,21.3,47.1,47.9,part of an alert,"food_safety,plant_event,sudden"
+C,2026-07-16,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,47.98,19:30,37.6,8.2,47.1,47.9,part of an alert,"food_safety,plant_event,sudden"
 C,2026-07-17,bulk_cooler_1,Bulk Cooler 1,degF,short spike above 41F,high,42.17,16:30,38.2,2.3,38.6,39.2,information,
 C,2026-07-17,bulk_cooler_2,Bulk Cooler 2,degF,short spike above 41F,high,42.12,16:30,38.1,2.3,38.5,39.1,information,
 C,2026-07-17,front_middle_cooler,Front Middle Cooler,degF,short spike above 41F,high,55.55,12:08,35.9,20.4,55.6,36.6,part of an alert,"food_safety,plant_event,sudden"
-C,2026-07-17,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,48.41,01:00,36.849999999999994,17.3,48.4,47.8,part of an alert,"food_safety,plant_event,sudden"
+C,2026-07-17,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,48.41,01:00,37.3,7.9,48.4,47.8,part of an alert,"food_safety,plant_event,sudden"
 C,2026-07-18,bulk_cooler_1,Bulk Cooler 1,degF,short spike above 41F,high,41.9,15:15,38.7,3.3,40.4,40.8,information,
 C,2026-07-18,bulk_cooler_2,Bulk Cooler 2,degF,short spike above 41F,high,41.77,15:15,38.599999999999994,3.6,40.3,40.6,information,
 C,2026-07-18,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,48.58,03:15,37.0,23.2,47.8,47.5,part of an alert,"food_safety,plant_event,sudden"
 C,2026-07-19,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,48.03,16:30,36.8,15.1,47.4,47.2,part of an alert,"food_safety,plant_event,sudden"
 C,2026-07-20,front_middle_cooler,Front Middle Cooler,degF,short spike above 41F,high,46.29,08:30,36.349999999999994,8.9,36.6,35.3,part of an alert,"food_safety,plant_event,sudden"
-C,2026-07-20,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,48.02,08:15,36.95,22.1,47.4,47.3,part of an alert,"food_safety,plant_event,sudden"
+C,2026-07-20,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,48.02,08:15,46.8,1.2,47.4,47.3,part of an alert,"food_safety,plant_event,sudden"
 C,2026-07-21,front_middle_cooler,Front Middle Cooler,degF,short spike above 41F,high,48.24,10:15,36.3,7.7,47.1,46.5,part of an alert,"food_safety,plant_event,sudden"
-C,2026-07-21,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,48.89,10:15,36.9,24.0,48.3,47.8,part of an alert,"food_safety,plant_event,sudden"
+C,2026-07-21,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,48.89,10:15,47.3,1.8,48.3,47.8,part of an alert,"food_safety,plant_event,sudden"
 C,2026-07-22,front_middle_cooler,Front Middle Cooler,degF,short spike above 41F,high,45.66,21:00,35.7,6.4,45.7,38.7,part of an alert,sudden
-C,2026-07-22,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,47.57,09:30,36.9,18.0,47.4,47.5,part of an alert,"food_safety,plant_event,sudden"
+C,2026-07-22,queso_cup_chiller,Queso Cup Chiller,degF,short spike above 41F,high,47.57,09:30,47.1,0.7,47.4,47.5,part of an alert,"food_safety,plant_event,sudden"
 C,2026-07-23,bulk_cooler_1,Bulk Cooler 1,degF,short spike above 41F,high,42.74,13:45,38.25,4.7,39.8,38.4,information,
 C,2026-07-23,bulk_cooler_2,Bulk Cooler 2,degF,short spike above 41F,high,42.64,13:45,38.25,5.4,39.8,38.3,information,
 C,2026-07-23,front_middle_cooler,Front Middle Cooler,degF,short spike above 41F,high,46.52,06:30,36.25,9.9,37.9,37.4,information,

@@ -4,7 +4,7 @@ E02,B,True,2026-06-09,0,Critical,same day,True
 E03,A,True,2026-06-01,0,Critical,by 2026-06-02,True
 E04,A,True,2026-09-16,9,Watch,caught,True
 E05,A,True,2026-06-30,0,Attention,same day,True
-E06,A,True,2026-08-08,-1,Attention,caught,True
+E06,A,True,2026-08-15,6,Watch,caught,True
 E09,A,True,2026-07-07,1,Attention,caught,True
 E10,A,True,2026-08-19,18,Attention,caught,True
 E11,A,True,2026-04-01,0,Attention,standing item,True
