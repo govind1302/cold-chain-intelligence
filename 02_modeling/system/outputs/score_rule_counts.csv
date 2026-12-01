@@ -1,0 +1,17 @@
+family,rule,total,new,A,B,C
+ammonia,A4_growing_leak,5,1,5,0,0
+ammonia,A5_possible_loss,5,1,5,0,0
+ammonia,A6_calibration_overdue,1,1,0,1,0
+controller,comp_health,5,3,0,5,0
+controller,comp_trip,2,2,0,2,0
+controller,drift,10,10,5,0,5
+controller,food_safety,505,34,497,0,8
+controller,peak_rising,7,7,6,0,1
+controller,peak_trend,7,7,6,0,1
+controller,plant_event,26,20,10,11,5
+controller,receiver,1,1,1,0,0
+controller,sudden,189,87,86,53,50
+operations,dock_door_open_long,81,61,44,22,15
+operations,dock_door_repeated,1,1,1,0,0
+operations,receipt_temp_out_of_spec,36,36,2,34,0
+setpoint,setpoint_offset,5,5,2,3,0

@@ -1,6 +1,15 @@
-pandas>=2.0
-numpy>=1.24
-scipy>=1.10
-scikit-learn>=1.3
-matplotlib>=3.7
+# Python 3.13. Versions are the ones the models v3.2 results were produced with: the forecast's exact numbers can
+# move by about 1 point with another scikit-learn version (02_modeling/system/MODEL_CARD.md).
+# Models, scoring and the nightly runner
+pandas==2.3.3
+numpy==2.3.5
+scipy==1.16.3
+scikit-learn==1.7.2
+matplotlib==3.10.6
+# Local server for the floor and analyst consoles (server.py)
+flask==3.1.2
+werkzeug==3.1.3
+# End-to-end console test only (tools/test_floor_console.py; also needs Google Chrome)
+websocket-client==1.8.0
+# Exploratory notebooks (01_exploratory_analysis)
 jupyterlab>=4.0

@@ -1,0 +1,25 @@
+plant_code,point_id,rule,status,level,start,end,days,peak_z,peak_value,detail,days_to_41F
+A,hpr_v1_level,drift,new,Watch,2026-06-04,2026-06-04,1,-4.3009904034796325,,daily level -4.3 spreads from April-May normal,
+A,hpr_v1_level,drift,new,Watch,2026-06-09,2026-06-10,2,-2.7688991638997718,,daily level -2.8 spreads from April-May normal,
+A,hpr_v1_level,drift,new,Watch,2026-09-05,2026-09-30,25,-2.590194783907253,,daily level -4.2 spreads from April-May normal,
+A,uc_26_c_temp_rm,drift,new,Watch,2026-06-28,2026-06-30,2,3.4882296438410894,,daily level +3.5 spreads from April-May normal,
+A,uf_3_qfm,drift,new,Watch,2026-06-28,2026-06-30,2,3.6281331552298917,,daily level +2.6 spreads from April-May normal,
+A,uf_3_qfm,peak_rising,new,Watch,2026-06-02,2026-06-04,2,11.453371934958346,40.22,daily peak 34.3F vs normal 22.6F,3.774193548387096
+A,uf_3_qfm,peak_rising,new,Watch,2026-06-09,2026-06-10,2,17.335709616162887,49.29,daily peak 38.3F vs normal 22.6F,2.2857142857142825
+A,uf_3_qfm,peak_rising,new,Watch,2026-06-25,2026-07-14,17,17.54973072253527,49.62,daily peak 42.4F vs normal 22.6F,2.1652010050251245
+A,uf_3_qfm,peak_trend,new,Watch,2026-06-10,2026-06-10,1,1.1900000000000013,38.28,"nightly peak rising 1.2F/day, now 38.3F",2.2857142857142825
+A,uf_3_qfm,peak_trend,new,Watch,2026-06-25,2026-07-08,11,2.0475,49.62,"nightly peak rising 0.8F/day, now 47.5F",0.0
+A,uf_3_qfm,peak_trend,new,Watch,2026-09-16,2026-09-20,4,0.5555555555555556,30.13,"nightly peak rising 0.5F/day, now 30.1F",20.12962962962962
+A,uf_4_qfm,peak_rising,new,Watch,2026-06-02,2026-06-04,2,16.6741457138636,39.62,daily peak 34.0F vs normal 21.4F,5.39664804469275
+A,uf_4_qfm,peak_rising,new,Watch,2026-06-09,2026-06-10,2,24.68544412234072,48.35,daily peak 38.0F vs normal 21.4F,2.3039383561643842
+A,uf_4_qfm,peak_rising,new,Watch,2026-06-25,2026-07-14,17,25.364523254330763,49.09,daily peak 40.3F vs normal 21.4F,1.1235216819973726
+A,uf_4_qfm,peak_trend,new,Watch,2026-06-10,2026-06-10,1,1.2977777777777781,38.01,"nightly peak rising 1.3F/day, now 38.0F",2.3039383561643842
+A,uf_4_qfm,peak_trend,new,Watch,2026-06-25,2026-07-08,11,1.9949999999999974,49.09,"nightly peak rising 0.6F/day, now 44.9F",0.0
+A,uf_4_qfm,peak_trend,new,Watch,2026-09-18,2026-09-20,2,0.5266666666666661,28.99,"nightly peak rising 0.5F/day, now 29.0F",22.80379746835446
+C,3_lane_chiller,drift,new,Watch,2026-08-15,2026-08-16,2,2.855001680070718,,daily level +2.9 spreads from April-May normal,
+C,freezer,drift,new,Watch,2026-07-01,2026-07-01,1,2.6710371003096487,,daily level +2.7 spreads from April-May normal,
+C,freezer,drift,new,Watch,2026-09-08,2026-09-30,22,3.698942703821887,,daily level +3.7 spreads from April-May normal,
+C,preweigh_room_temp,peak_rising,new,Watch,2026-06-02,2026-06-02,1,4.8542895568391575,74.0,daily peak 74.0F vs normal 69.2F,
+C,preweigh_room_temp,peak_trend,new,Watch,2026-06-25,2026-06-25,1,0.5449999999999999,73.35,"nightly peak rising 0.5F/day, now 73.3F",0.0
+C,protein_room_front,drift,new,Watch,2026-07-01,2026-07-01,1,2.7408415382287385,,daily level +2.7 spreads from April-May normal,
+C,queso_cup_chiller,drift,new,Watch,2026-06-28,2026-07-27,27,19.541925999492342,,daily level +2.7 spreads from April-May normal,

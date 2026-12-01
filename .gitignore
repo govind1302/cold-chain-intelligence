@@ -9,6 +9,13 @@ _work/
 *.pkl
 # raw data is never committed (see data/README.md)
 data/raw/
+# models: large working files, all rebuilt by run_all.py / run_night.py / the bench (see 02_modeling/system/README.md)
+02_modeling/system/outputs/*.pkl
+02_modeling/system/outputs/live*/
+02_modeling/system/outputs/sim/
+02_modeling/system/app/data/
+# blind test labels never enter the repo
+*blind*_labels*.csv
 # OS / editor
 .DS_Store
 .vscode/

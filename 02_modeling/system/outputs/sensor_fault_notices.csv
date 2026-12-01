@@ -1,0 +1,6 @@
+plant_code,point_id,min,max,nunique
+A,uc_25,2026-08-04,2026-08-10,7
+A,v2_liqui,2026-06-09,2026-06-09,1
+B,uc_4_filling_room,2026-06-25,2026-07-08,11
+B,uc_7_boxing_and_dock,2026-04-01,2026-09-30,158
+C,back_dock_temp,2026-05-20,2026-09-12,25

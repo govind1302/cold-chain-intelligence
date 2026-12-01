@@ -1,0 +1,44 @@
+plant_code,date,report,note,level,rule,status,detail
+A,2026-05-09,System Monitor Points,missing from export,Notice,report_missing,data health,System Monitor Points: missing from export
+A,2026-05-09,Valve Group Report w/Setpoints,missing from export,Notice,report_missing,data health,Valve Group Report w/Setpoints: missing from export
+A,2026-05-14,Valve Group Report w/Setpoints,missing from export,Notice,report_missing,data health,Valve Group Report w/Setpoints: missing from export
+A,2026-06-03,System Monitor Points,controller reboot - no data,Notice,report_missing,data health,System Monitor Points: controller reboot - no data
+A,2026-06-03,Valve Group Report w/Setpoints,controller reboot - no data,Notice,report_missing,data health,Valve Group Report w/Setpoints: controller reboot - no data
+A,2026-08-06,Valve Group Report w/Setpoints,missing from export,Notice,report_missing,data health,Valve Group Report w/Setpoints: missing from export
+A,2026-09-21,System Monitor Points,missing from export,Notice,report_missing,data health,System Monitor Points: missing from export
+A,2026-09-21,Valve Group Report w/Setpoints,missing from export,Notice,report_missing,data health,Valve Group Report w/Setpoints: missing from export
+B,2026-04-22,Compressor 1 Readings,missing from export,Notice,report_missing,data health,Compressor 1 Readings: missing from export
+B,2026-04-22,Compressor 2,missing from export,Notice,report_missing,data health,Compressor 2: missing from export
+B,2026-04-22,Compressor 3,missing from export,Notice,report_missing,data health,Compressor 3: missing from export
+B,2026-04-22,Compressor 4,missing from export,Notice,report_missing,data health,Compressor 4: missing from export
+B,2026-06-03,Area Temperatures And Vessels,controller reboot - no data,Notice,report_missing,data health,Area Temperatures And Vessels: controller reboot - no data
+B,2026-06-03,Compressor 1 Readings,controller reboot - no data,Notice,report_missing,data health,Compressor 1 Readings: controller reboot - no data
+B,2026-06-03,Compressor 2,controller reboot - no data,Notice,report_missing,data health,Compressor 2: controller reboot - no data
+B,2026-06-03,Compressor 3,controller reboot - no data,Notice,report_missing,data health,Compressor 3: controller reboot - no data
+B,2026-06-03,Compressor 4,controller reboot - no data,Notice,report_missing,data health,Compressor 4: controller reboot - no data
+B,2026-06-03,Valve Group Report w/Setpoints,controller reboot - no data,Notice,report_missing,data health,Valve Group Report w/Setpoints: controller reboot - no data
+B,2026-07-16,Compressor 1 Readings,missing from export,Notice,report_missing,data health,Compressor 1 Readings: missing from export
+B,2026-07-16,Compressor 2,missing from export,Notice,report_missing,data health,Compressor 2: missing from export
+B,2026-07-16,Compressor 3,missing from export,Notice,report_missing,data health,Compressor 3: missing from export
+B,2026-07-16,Compressor 4,missing from export,Notice,report_missing,data health,Compressor 4: missing from export
+B,2026-08-20,Area Temperatures And Vessels,missing from export,Notice,report_missing,data health,Area Temperatures And Vessels: missing from export
+B,2026-08-20,Compressor 1 Readings,missing from export,Notice,report_missing,data health,Compressor 1 Readings: missing from export
+B,2026-08-20,Compressor 2,missing from export,Notice,report_missing,data health,Compressor 2: missing from export
+B,2026-08-20,Compressor 3,missing from export,Notice,report_missing,data health,Compressor 3: missing from export
+B,2026-08-20,Compressor 4,missing from export,Notice,report_missing,data health,Compressor 4: missing from export
+B,2026-08-20,Valve Group Report w/Setpoints,missing from export,Notice,report_missing,data health,Valve Group Report w/Setpoints: missing from export
+B,2026-08-27,Compressor 1 Readings,missing from export,Notice,report_missing,data health,Compressor 1 Readings: missing from export
+B,2026-08-27,Compressor 2,missing from export,Notice,report_missing,data health,Compressor 2: missing from export
+B,2026-08-27,Compressor 3,missing from export,Notice,report_missing,data health,Compressor 3: missing from export
+B,2026-08-27,Compressor 4,missing from export,Notice,report_missing,data health,Compressor 4: missing from export
+B,2026-09-10,Compressor 1 Readings,missing from export,Notice,report_missing,data health,Compressor 1 Readings: missing from export
+B,2026-09-10,Compressor 2,missing from export,Notice,report_missing,data health,Compressor 2: missing from export
+B,2026-09-10,Compressor 3,missing from export,Notice,report_missing,data health,Compressor 3: missing from export
+B,2026-09-10,Compressor 4,missing from export,Notice,report_missing,data health,Compressor 4: missing from export
+C,2026-04-18,Temperature Report,missing from export,Notice,report_missing,data health,Temperature Report: missing from export
+C,2026-05-03,Temperature Report,missing from export,Notice,report_missing,data health,Temperature Report: missing from export
+C,2026-06-03,Temperature Report,controller reboot - no data,Notice,report_missing,data health,Temperature Report: controller reboot - no data
+C,2026-07-12,Temperature Report,missing from export,Notice,report_missing,data health,Temperature Report: missing from export
+C,2026-08-02,Temperature Report,missing from export,Notice,report_missing,data health,Temperature Report: missing from export
+C,2026-08-30,Temperature Report,missing from export,Notice,report_missing,data health,Temperature Report: missing from export
+C,2026-09-27,Temperature Report,missing from export,Notice,report_missing,data health,Temperature Report: missing from export
