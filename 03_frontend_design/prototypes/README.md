@@ -6,6 +6,6 @@ Flows to prototype first:
 1. Critical alert at night: SMS, mobile acknowledge page, confirmation, details
 2. Plan maintenance: add a maintenance window, see what is suppressed, see the banner on that equipment
 
-Prototype link: _add here_
+Prototype link: the claude.ai Design canvas "Cold Chain Monitor Prototype" (shared inside the organization; ask the team for the link).
 
-Nothing here yet.
+- [`cold_chain_monitor/`](cold_chain_monitor/README.md): a versioned copy of its screens (Overview, Alerts, Alert rules, Data health, Maintenance windows, Notifications, badges), running on the team model's results.

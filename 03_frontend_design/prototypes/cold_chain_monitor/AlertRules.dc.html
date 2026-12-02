@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alert rules</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5F7}
+@media (min-width: 761px){nav.side-nav{position:sticky;top:0;align-self:flex-start;height:100vh;overflow-y:auto}}
+a{color:#1E4FBF}a:hover{color:#163B8F}
+button,select,input,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 1800px; display: flex; flex-wrap: wrap; background: #F4F5F7; color: #141820; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+
+<nav aria-label="Main" class="side-nav" style="flex: 1 1 200px; max-width: 100%; box-sizing: border-box; padding: 20px 12px; background: #141820; color: #E4E7EC; display: flex; flex-direction: column; gap: 4px">
+<div style="padding: 4px 10px 18px; font-size: 16px; font-weight: 700; color: #FFFFFF">Cold Chain Monitor</div>
+<a href="Dashboard.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Overview</a>
+<a href="Alerts.dc.html" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none"><span>Alerts</span><sc-if value="{{hasActive}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 700; background: #B42318; color: #FFFFFF; padding: 1px 7px; border-radius: 9px">{{activeCount}}</span></sc-if></a>
+<a href="DataHealth.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Data health</a>
+<div style="padding: 18px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.8px; color: #8E96A3">SETTINGS</div>
+<a href="AlertRules.dc.html" aria-current="page" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; background: #2A303A; color: #FFFFFF; font-weight: 600; text-decoration: none">Alert rules</a>
+<a href="Maintenance.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Maintenance windows</a>
+<a href="Notifications.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Notifications</a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 20px">
+
+<header style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700">Alert rules</h1>
+<p style="margin: 0; color: #4A5260; max-width: 860px">When each alert level fires: the team model's own rules ({{modelName}}, 02_modeling/system), the same ones behind the Overview and the Alerts inbox. Read-only: a change to a rule or a number goes through the model's versioning and the project lead's approval, then the nightly run.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px">
+<span style="display: inline-block; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: #141820; color: #FFFFFF">Regulation (fixed)</span><span style="color: #4A5260; align-self: center">set by law or physics, locked</span>
+<span style="display: inline-block; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: #E6F4EA; color: #0B6B3A">Learned from data</span><span style="color: #4A5260; align-self: center">the model learns it from each sensor's own recent history</span>
+<span style="display: inline-block; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: #FFF7D6; color: #7A5300">Proposal</span><span style="color: #4A5260; align-self: center">team choice, to confirm with the client</span>
+</div>
+</header>
+
+<sc-if value="{{loading}}" hint-placeholder-val="{{false}}"><div style="padding: 20px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7; color: #4A5260">Loading the current configuration from the data feed…</div></sc-if>
+
+<sc-if value="{{dirty}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 12px; background: #141820; color: #FFFFFF">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<span><strong>{{changeCount}}</strong> threshold(s) changed. Paste this into <code style="color: #C9CED6">ALERT_CONFIG</code> and rebuild the feed to apply it everywhere.</span>
+<button type="button" onClick="{{discard}}" style="height: 36px; padding: 0 14px; border: 1px solid #4A5260; border-radius: 8px; background: transparent; color: #FFFFFF; font-size: 14px; cursor: pointer">Discard changes</button>
+</div>
+<label style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #C9CED6">Changed values (select all and copy)</span>
+<textarea readonly="{{true}}" rows="{{exportRows}}" value="{{exportText}}" style="width: 100%; box-sizing: border-box; padding: 10px; border: 0; border-radius: 8px; background: #262B33; color: #F4F5F7; font-family: ui-monospace, Menlo, monospace; font-size: 12px; resize: vertical"></textarea></label>
+</div>
+</sc-if>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">What each level means</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+<div style="padding: 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7; display: flex; flex-direction: column; gap: 6px"><span style="align-self: flex-start; height: 22px; display: inline-flex; align-items: center; padding: 0 8px; border-radius: 6px; background: #B42318; color: #FFFFFF; font-size: 12px; font-weight: 700">CRITICAL</span><div><strong>Act now.</strong> People at risk, or the plant has lost cooling: ammonia at alarm level, receiver empty in production, compressor trip with no backup.</div><div style="color: #4A5260; font-size: 13px">SMS and call, repeated until acknowledged; plant manager after 15 min (TBC).</div></div>
+<div style="padding: 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7; display: flex; flex-direction: column; gap: 6px"><span style="align-self: flex-start; height: 22px; display: inline-flex; align-items: center; padding: 0 8px; border-radius: 6px; border: 1.5px solid #C2410C; color: #9A3A00; font-size: 12px; font-weight: 700">ATTENTION</span><div><strong>Today, this shift.</strong> A food-safety limit is breached, several rooms are off at once, or ammonia evidence is building.</div><div style="color: #4A5260; font-size: 13px">SMS, chat and email to on-call; escalates after 60 min (TBC).</div></div>
+<div style="padding: 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7; display: flex; flex-direction: column; gap: 6px"><span style="align-self: flex-start; height: 22px; display: inline-flex; align-items: center; padding: 0 8px; border-radius: 6px; background: #FFF7D6; color: #7A5300; font-size: 12px; font-weight: 700">WATCH</span><div><strong>Keep an eye on it.</strong> Clearly outside the sensor's expected range, or a slow fault building over days.</div><div style="color: #4A5260; font-size: 13px">Daily digest to the plant lead; no push.</div></div>
+<div style="padding: 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7; display: flex; flex-direction: column; gap: 6px"><span style="align-self: flex-start; height: 22px; display: inline-flex; align-items: center; padding: 0 8px; border-radius: 6px; background: #EEF0F3; color: #4A5260; font-size: 12px; font-weight: 700">STANDING · EXPLAINED</span><div><strong>Listed, not sent.</strong> A sensor that alerted on 5 of its previous 7 days with data is a standing item (sent again only if it clearly gets worse). An alert with a known cause (washdown, delivery, planned controller work) is explained.</div><div style="color: #4A5260; font-size: 13px">Shown in the app and the daily review.</div></div>
+</div>
+<div style="font-size: 13px; color: #4A5260">The model runs once a night on the day's exports. Every hourly rule needs 2 hours in a row (hourly data cannot see 30 minutes); the one exception is a compressor trip with all load gone. The client's levels: Watch, Attention, Critical.</div>
+</section>
+
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="7">
+<section style="display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7">
+<div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 17px; font-weight: 700">{{g.title}}</h2><span style="font-size: 13px; color: #4A5260">{{g.sub}}</span></div>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 900px; border-collapse: collapse; font-size: 13px">
+<thead><tr style="text-align: left; color: #4A5260; font-size: 12px"><th style="padding: 6px 8px; font-weight: 600; width: 92px">Level</th><th style="padding: 6px 8px; font-weight: 600">Fires when</th><th style="padding: 6px 8px; font-weight: 600">Why this threshold</th><th style="padding: 6px 8px; font-weight: 600; width: 160px">Type</th></tr></thead>
+<tbody><sc-for list="{{g.rows}}" as="r" hint-placeholder-count="4"><tr style="border-top: 1px solid #EEF0F3; vertical-align: top"><td style="padding: 9px 8px"><span style="{{r.style}}">{{r.label}}</span></td><td style="padding: 9px 8px; font-weight: 600">{{r.rule}}</td><td style="padding: 9px 8px; color: #4A5260">{{r.why}}</td><td style="padding: 9px 8px"><span style="{{r.kindStyle}}">{{r.kind}}</span></td></tr></sc-for></tbody>
+</table>
+</div>
+<sc-if value="{{g.hasParams}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 10px; background: #F9FAFB; border: 1px solid #EEF0F3">
+<span style="font-size: 12px; font-weight: 700; color: #4A5260; letter-spacing: 0.5px">MODEL SETTINGS (READ-ONLY)</span>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 18px">
+<sc-for list="{{g.params}}" as="pm" hint-placeholder-count="4">
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span>{{pm.label}}</span>
+<input type="number" step="{{pm.step}}" value="{{pm.value}}" disabled="{{pm.locked}}" onChange="{{pm.set}}" style="{{pm.style}}">
+<span style="color: #4A5260">{{pm.unit}}</span><span style="{{pm.tagStyle}}">{{pm.tag}}</span></label>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</section>
+</sc-for>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1800}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { feed: null };
+  }
+  componentDidMount() {
+    fetch('/_blob/89aeb442561102f8f67a91724355cad9').then((r) => r.json()).then((f) => this.setState({ feed: f })).catch(() => this.setState({ feed: { model: { name: 'team model', params: {} } } }));
+  }
+  renderVals() {
+    const f = this.state.feed;
+    if (!f) return { loading: true, dirty: false, groups: [], changeCount: 0, exportText: '', exportRows: 4, modelName: 'models', activeCount: 0, hasActive: false };
+    const navAct = (ff) => { if (!ff || !ff.alerts || !ff.dates) return 0; const d = ff.dates[ff.dates.length - 1]; return ff.alerts.filter((a) => a.start.slice(0, 10) <= d && a.end.slice(0, 10) >= d && a.notify).length; };
+    const P = (f.model && f.model.params) || {};
+    const Z = P.Z_CUT || 3.5, H = P.MIN_RUN || 2, D = P.MIN_DELTA || {}, DS = P.MIN_DELTA_SYSTEM || {}, MH = P.MIN_HOURS || {}, FL = P.SPREAD_FLOOR || {};
+    const LVN = ['', '', 'WATCH', 'ATTENTION', 'CRITICAL'];
+    const LVS = ['', '', 'background: #FFF7D6; color: #7A5300', 'background: #FFFFFF; color: #9A3A00; border: 1.5px solid #C2410C', 'background: #B42318; color: #FFFFFF'];
+    const bBase = 'display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.4px; white-space: nowrap; box-sizing: border-box; ';
+    const T = { reg: 'Regulation (fixed)', learn: 'Learned from data', prop: 'Proposal' };
+    const kindStyle = (k) => 'display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; ' + (k === T.reg ? 'background: #141820; color: #FFFFFF' : k === T.learn ? 'background: #E6F4EA; color: #0B6B3A' : 'background: #FFF7D6; color: #7A5300');
+    const exp = 'Expected range = rolling median of the same hour over the previous ' + (P.ROLL_WEEKDAYS || 20) + ' weekdays or ' + (P.ROLL_WEEKENDS || 8) + ' weekend days, ± ' + Z + ' spreads (MAD), adjusted for outdoor temperature where the sensor follows the weather. Unusual hours are not learned until a change has lasted ' + (P.REBASE_AFTER || 7) + ' days.';
+    const sudden = (what, size, unit, hours) => [2, what + ' beyond its expected range (z > ' + Z + ') by at least ' + size + unit + ' for ' + hours + '+ hours in a row', exp, T.learn];
+    const drift = (both) => [2, 'Daily level drifting from its April–May normal (EWMA of the daily z above 2.5 on 2 days in a row' + (both ? ', either direction' : ', warm side') + ')', 'A slow fault: no single reading crosses a limit.', T.learn];
+    const peaks = [2, 'Recurring daily peak (same time most days) far above its last 28 normal peaks, or rising 0.5°F a day for 14 days', 'The 2:45 a.m. QFM spike (E03, E04). One-night peaks inside a scheduled washdown are explained.', T.learn];
+    const prm = (label, value, unit) => ({ label: label, value: value === undefined || value === null ? '—' : value, unit: unit, step: 1, locked: true, tag: 'model', set: () => {},
+      tagStyle: 'font-size: 11px; font-weight: 600; color: #FFFFFF; background: #141820; padding: 1px 6px; border-radius: 4px',
+      style: 'width: 76px; height: 32px; padding: 0 8px; border-radius: 6px; font-size: 14px; box-sizing: border-box; border: 1px solid #E4E7EC; background: #F4F5F7; color: #4A5260' });
+    const G = [
+      { key: 'cold', title: 'Cold rooms (41°F food-safety limit)', sub: 'The model\'s food-safety rooms. A washdown explains Watch alerts on washdown rooms; whether it may also explain a room above 41°F is an open question for the team.', rows: [
+        [3, 'Above 41°F for ' + H + '+ hours in a row', 'FDA Food Code: ready-to-eat food held at or below 41°F (3-501.16). Hourly data cannot measure the client\'s 30 minutes, so 2 hourly readings are used.', T.reg],
+        [3, '2+ cold rooms above 41°F, or ' + (P.MANY_COLD_ROOMS || 3) + '+ cold rooms beyond their expected range, in each of 2+ hours (plant event)', 'Many rooms at once means the refrigeration supply failed (June 9).', T.prop],
+        sudden('Temperature', D.cold_room, '°F', MH.cold_room), peaks, drift(false),
+        [2, 'Plant A and B rooms: daily average 5°F+ above the room\'s own setpoint on 2 days with data in a row', 'Catches chronic rooms a learned normal would absorb (UC-3/4 Pre-Weigh, E11).', T.prop]],
+        params: [prm('Limit', 41, '°F'), prm('Hours in a row', H, 'h'), prm('Band', Z, 'spreads'), prm('Practical size', D.cold_room, '°F'), prm('Rooms at once', P.MANY_COLD_ROOMS, 'rooms')] },
+      { key: 'freezer', title: 'Freezers', sub: 'Spiral freezers are judged only while production runs and the Plant C blast freezer only while it is off (production-cycled). Months without a schedule are not judged for them.', rows: [
+        sudden('Temperature', D.freezer, '°F', MH.freezer), peaks, drift(false)],
+        params: [prm('Practical size', D.freezer, '°F'), prm('Hours in a row', MH.freezer, 'h')] },
+      { key: 'system', title: 'Refrigeration system (receiver, vessels, pressure)', sub: 'The Plant A HPR V1 is the only identified receiver.', rows: [
+        [4, 'Receiver (HPR V1) at or below 1% for ' + H + '+ hours between 6 a.m. and 10 p.m.', 'Coolers lose their liquid supply and every room warms within the hour (June 9, 9 a.m.–1 p.m.).', T.prop],
+        sudden('Vessel level or pressure', DS.pct_level + '% level or ' + DS.psig, ' psig', MH.system), drift(true)],
+        params: [prm('Receiver critical at', 1, '%'), prm('Level size', DS.pct_level, '%'), prm('Pressure size', DS.psig, 'psig'), prm('Hours in a row', MH.system, 'h')] },
+      { key: 'compressor', title: 'Compressors', sub: 'Plant B. C-1 and C-2 swap lead and lag weekly; a swap is never an alert because another machine carries the load.', rows: [
+        [4, 'A machine at 20%+ FLA drops to 5% or less and total load falls to 10% of the hour before (' + (P.TRIP_MIN_HOURS || 1) + ' hourly row), or stays 40%+ down for 2 hours', 'Compressor trip with no backup: rooms will warm (June 9, E14).', T.prop],
+        [2, 'Motor load, oil pressure, oil filter or oil temperature drifting from the machine\'s own April–May normal at the same slide valve and pressures, on 2 running days in a row', 'Compressor health: early warning of wear or oil problems (E16, E18), days to weeks ahead.', T.learn]],
+        params: [prm('Trip if it falls from', 20, '% FLA'), prm('to', 5, '% FLA')] },
+      { key: 'engine', title: 'Engine room', sub: 'The expected value is adjusted for outdoor temperature, so a heat wave alone does not alert.', rows: [
+        [3, 'Engine room alert with a peak at or above 95°F', 'Heat risk to motors and controls, not just unusual.', T.prop],
+        sudden('Temperature', D.engine, '°F', MH.engine), drift(false)],
+        params: [prm('Attention at', 95, '°F'), prm('Practical size', D.engine, '°F'), prm('Hours in a row', MH.engine, 'h')] },
+      { key: 'room', title: 'Work areas and docks', sub: 'No food-safety limit applies, so these never go above Watch. Outdoor, HVAC, dock and hallway points are context and never alert.', rows: [
+        sudden('Temperature', D.room_other, '°F', MH.room_other), drift(false)],
+        params: [prm('Weekdays learned', P.ROLL_WEEKDAYS, 'days'), prm('Weekend days learned', P.ROLL_WEEKENDS, 'days'), prm('Re-learn after', P.REBASE_AFTER, 'days'), prm('Spread floor', FL.degF, '°F')] },
+      { key: 'nh3', title: 'Ammonia detectors (all plants)', sub: 'From the detector log and the calibration file.', rows: [
+        [4, 'Reading at or above 300 ppm (IDLH) or the detector\'s alarm setpoint (150 ppm)', 'IDLH (immediately dangerous to life or health) is 300 ppm; alarm setpoints from the calibration file.', T.reg],
+        [4, 'A compressor trip and a detector reading at the same plant within 2 hours', 'Leak suspected.', T.prop],
+        [3, 'Reading at or above the detector\'s warning setpoint (25 ppm)', 'Matches the NIOSH recommended exposure limit of 25 ppm.', T.reg],
+        [3, 'Small readings becoming more frequent while the receiver level falls below its April–May low', 'Possible slow ammonia loss (E10): nothing ever alarms.', T.prop],
+        [3, 'Detector calibration overdue', 'An uncalibrated detector can miss a leak; its readings are marked less trusted.', T.prop],
+        [2, '3+ small readings at one detector in 14 days, more than in the 30 days before', 'A growing small leak.', T.prop]], params: [] },
+      { key: 'ops', title: 'Operations records (all plants)', sub: 'Facts from the receiving log and dock doors, reported apart from detections.', rows: [
+        [3, 'Delivery out of spec: product above 41°F from a 34°F reefer, or above 10°F from a −10°F reefer', 'One alert per plant, carrier and week.', T.prop],
+        [2, 'Dock door open more than 45 minutes', 'Lists the cold room the door serves; 4+ door-days in 14 is one ongoing issue.', T.prop]], params: [] },
+      { key: 'data', title: 'Data issues (all plants)', sub: 'What the system cannot see.', rows: [
+        [1, 'Sensor disconnected (−459.67°F), stuck on one value all day, physically impossible, or zeros written after an outage', 'Shown as Data issue on the Data health page. That sensor-day is never learned from and never raises a real alert.', T.reg],
+        [0, 'Missing report', 'A data-health notice, not an alert.', T.reg]], params: [] }
+    ];
+    const groups = G.map((g) => ({ title: g.title, sub: g.sub, hasParams: g.params.length > 0, params: g.params,
+      rows: g.rows.map((r) => ({ label: r[0] === 0 ? 'NOTICE' : r[0] === 1 ? 'DATA ISSUE' : LVN[r[0]],
+        style: bBase + (r[0] === 0 ? 'background: #EEF0F3; color: #4A5260' : r[0] === 1 ? 'border: 1.5px dashed #5B34B5; color: #5B34B5' : LVS[r[0]]),
+        rule: r[1], why: r[2], kind: r[3], kindStyle: kindStyle(r[3]) })) }));
+    return { activeCount: navAct(f), hasActive: navAct(f) > 0, loading: false, groups: groups, dirty: false, changeCount: 0, exportText: '', exportRows: 4, discard: () => {}, modelName: (f.model && f.model.name) || 'team model' };
+  }
+}
+</script>
+</body>
+</html>

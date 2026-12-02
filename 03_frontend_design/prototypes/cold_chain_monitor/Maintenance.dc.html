@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Maintenance windows</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5F7}
+@media (min-width: 761px){nav.side-nav{position:sticky;top:0;align-self:flex-start;height:100vh;overflow-y:auto}}
+a{color:#1E4FBF}a:hover{color:#163B8F}
+button,select,input,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 1100px; display: flex; flex-wrap: wrap; background: #F4F5F7; color: #141820; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+
+<nav aria-label="Main" class="side-nav" style="flex: 1 1 200px; max-width: 100%; box-sizing: border-box; padding: 20px 12px; background: #141820; color: #E4E7EC; display: flex; flex-direction: column; gap: 4px">
+<div style="padding: 4px 10px 18px; font-size: 16px; font-weight: 700; color: #FFFFFF">Cold Chain Monitor</div>
+<a href="Dashboard.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Overview</a>
+<a href="Alerts.dc.html" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none"><span>Alerts</span><sc-if value="{{hasActive}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 700; background: #B42318; color: #FFFFFF; padding: 1px 7px; border-radius: 9px">{{activeCount}}</span></sc-if></a>
+<a href="DataHealth.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Data health</a>
+<div style="padding: 18px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.8px; color: #8E96A3">SETTINGS</div>
+<a href="AlertRules.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Alert rules</a>
+<a href="Maintenance.dc.html" aria-current="page" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; background: #2A303A; color: #FFFFFF; font-weight: 600; text-decoration: none">Maintenance windows</a>
+<a href="Notifications.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Notifications</a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 20px">
+
+<header style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700">Maintenance windows</h1>
+<p style="margin: 0; color: #4A5260; max-width: 820px">Planned work, cleaning and equipment switched off on purpose should not page anyone. The model already explains alerts inside the scheduled washdowns and on days with planned controller work (shown in the app with the reason, not sent). Windows added here are a design proposal: the model does not read them yet. Ammonia alarms always page.</p>
+</header>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+<div role="status" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 12px; background: #E6F4EA; color: #0B6B3A; font-weight: 600"><span>{{toastText}}</span><button type="button" onClick="{{closeToast}}" style="height: 34px; padding: 0 12px; border: 1px solid #0B6B3A; border-radius: 8px; background: transparent; color: #0B6B3A; font-weight: 600; cursor: pointer">Dismiss</button></div>
+</sc-if>
+
+<form aria-label="Add a maintenance window" style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7">
+<div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 17px; font-weight: 700">Add a window</h2><span style="font-size: 13px; color: #4A5260">{{equipNote}}</span></div>
+
+<div style="display: grid; grid-template-columns: minmax(160px, 200px) minmax(0, 1fr); gap: 14px">
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600">Plant</span>
+<select value="{{plant}}" onChange="{{setPlant}}" style="height: 44px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 8px; background: #FFFFFF; font-size: 14px; color: #141820">
+<option value="A">Plant A</option><option value="B">Plant B</option><option value="C">Plant C</option>
+</select>
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><span style="font-weight: 600">Equipment or room</span>
+<select value="{{equip}}" onChange="{{setEquip}}" style="height: 44px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 8px; background: #FFFFFF; font-size: 14px; color: #141820">
+<option value="__all">Whole plant (every point)</option>
+<sc-for list="{{equipGroups}}" as="g" hint-placeholder-count="5"><optgroup label="{{g.label}}"><sc-for list="{{g.options}}" as="o" hint-placeholder-count="3"><option value="{{o.id}}">{{o.label}}</option></sc-for></optgroup></sc-for>
+</select>
+</label>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+<label style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><span style="font-weight: 600">Starts</span>
+<input type="datetime-local" value="{{start}}" onChange="{{setStart}}" style="height: 44px; padding: 0 8px; border: 1px solid #C9CED6; border-radius: 8px; font-size: 14px; min-width: 0">
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><span style="font-weight: 600">Ends</span>
+<input type="datetime-local" value="{{end}}" onChange="{{setEnd}}" style="height: 44px; padding: 0 8px; border: 1px solid #C9CED6; border-radius: 8px; font-size: 14px; min-width: 0">
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600">Repeats</span>
+<select value="{{repeat}}" onChange="{{setRepeat}}" style="height: 44px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 8px; background: #FFFFFF; font-size: 14px; color: #141820">
+<option value="Once">Once</option><option value="Daily">Daily</option><option value="Weekly">Weekly</option>
+</select>
+</label>
+</div>
+
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600">Reason</span>
+<textarea value="{{reason}}" onChange="{{setReason}}" rows="2" placeholder="For example: C-1 oil leak at hose, valved off for repair (WO-26503)" style="padding: 10px; border: 1px solid #C9CED6; border-radius: 8px; font-size: 14px; resize: vertical"></textarea>
+</label>
+
+<sc-if value="{{hasError}}" hint-placeholder-val="{{false}}"><div role="alert" style="padding: 10px 12px; border-radius: 8px; background: #FDECEA; color: #8A1C12; font-weight: 600">{{error}}</div></sc-if>
+
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{saveWindow}}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #141820; color: #FFFFFF; font-size: 15px; font-weight: 700; cursor: pointer">Save window</button>
+<button type="button" onClick="{{reset}}" style="height: 44px; padding: 0 14px; border: 1px solid #C9CED6; border-radius: 8px; background: #FFFFFF; color: #141820; font-size: 15px; cursor: pointer">Clear</button>
+</div>
+</form>
+
+<section style="display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px"><h2 style="margin: 0; font-size: 17px; font-weight: 700">Windows already set</h2><span style="font-size: 13px; color: #4A5260">{{listNote}}</span></div>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 860px; border-collapse: collapse">
+<thead><tr style="text-align: left; color: #4A5260; font-size: 12px"><th style="padding: 8px 6px; font-weight: 600">Plant</th><th style="padding: 8px 6px; font-weight: 600">Equipment or room</th><th style="padding: 8px 6px; font-weight: 600">When</th><th style="padding: 8px 6px; font-weight: 600">Repeats</th><th style="padding: 8px 6px; font-weight: 600">Reason</th><th style="padding: 8px 6px; font-weight: 600">Status</th><th style="padding: 8px 6px; font-weight: 600"></th></tr></thead>
+<tbody>
+<sc-for list="{{windows}}" as="w" hint-placeholder-count="3">
+<tr style="border-top: 1px solid #EEF0F3; vertical-align: top">
+<td style="padding: 10px 6px; white-space: nowrap">{{w.plant}}</td>
+<td style="padding: 10px 6px; font-weight: 600">{{w.equip}}</td>
+<td style="padding: 10px 6px">{{w.when}}</td>
+<td style="padding: 10px 6px">{{w.repeat}}</td>
+<td style="padding: 10px 6px; color: #4A5260">{{w.reason}}</td>
+<td style="padding: 10px 6px"><span style="{{w.statusStyle}}">{{w.status}}</span></td>
+<td style="padding: 10px 6px; text-align: right"><button type="button" onClick="{{w.remove}}" aria-label="{{w.removeLabel}}" style="height: 32px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 6px; background: #FFFFFF; color: #8A1C12; font-size: 13px; cursor: pointer">Remove</button></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<sc-if value="{{noWindows}}" hint-placeholder-val="{{false}}"><div style="color: #4A5260">No windows set. Add one above.</div></sc-if>
+</section>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.groupNames = { cooler: 'Cold rooms', freezer: 'Freezers', room: 'Work areas and docks', engine: 'Engine room', level: 'Refrigeration system', pressure: 'Refrigeration system', compressor: 'Compressors' };
+    this.order = ['Cold rooms', 'Freezers', 'Refrigeration system', 'Compressors', 'Engine room', 'Work areas and docks'];
+    this.blank = { plant: 'A', equip: '__all', start: '', end: '', repeat: 'Once', reason: '', error: '' };
+    // the recurring windows come from the production and sanitation schedule
+    this.seed = [
+      { id: 's1', plant: 'A', equipLabel: 'RTE rooms and pre-weigh', start: '01:00', end: '05:00', repeat: 'Tue–Sat', reason: 'Washdown (sanitation schedule)', recurring: true },
+      { id: 's2', plant: 'C', equipLabel: 'Protein rooms', start: '00:00', end: '05:00', repeat: 'Tue–Sat', reason: 'Washdown (sanitation schedule)', recurring: true },
+      { id: 's3', plant: 'B', equipLabel: 'Cleaned rooms', start: '06:00', end: '14:00', repeat: 'Sundays', reason: 'Weekly deep clean (sanitation schedule)', recurring: true }
+    ];
+    this.state = Object.assign({ feed: null, windows: this.seed.slice(), toast: false, toastText: '', n: 0 }, this.blank);
+  }
+  componentDidMount() {
+    fetch('/_blob/89aeb442561102f8f67a91724355cad9').then((r) => r.json()).then((f) => this.setState({ feed: f })).catch(() => {});
+  }
+  fmt(v) {
+    if (!v) return '—';
+    const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const d = v.split('T')[0].split('-'); const t = (v.split('T')[1] || '00:00').split(':');
+    let h = parseInt(t[0], 10); const ap = h >= 12 ? 'p.m.' : 'a.m.'; h = h % 12 || 12;
+    return m[parseInt(d[1], 10) - 1] + ' ' + parseInt(d[2], 10) + ', ' + h + ':' + t[1] + ' ' + ap;
+  }
+  clock(t) { const p = t.split(':'); let h = parseInt(p[0], 10); const ap = h >= 12 ? 'p.m.' : 'a.m.'; h = h % 12 || 12; return h + ':' + p[1] + ' ' + ap; }
+  points(P) { const f = this.state.feed; return f && f.plants[P] ? f.plants[P].points.filter((p) => this.groupNames[p.group]) : []; }
+  renderVals() {
+    const st = this.state; const f = st.feed;
+    const pts = this.points(st.plant);
+    const equipGroups = this.order.map((g) => ({ label: g, options: pts.filter((p) => this.groupNames[p.group] === g).map((p) => ({ id: p.id, label: p.label })) })).filter((g) => g.options.length);
+    const asOf = f ? f.dates[f.dates.length - 1] + 'T23:59' : '';
+    const statusOf = (w) => {
+      if (w.recurring) return ['Recurring', 'background: #EAF1FF; color: #1E4FBF'];
+      if (w.repeat !== 'Once') return ['Recurring', 'background: #EAF1FF; color: #1E4FBF'];
+      if (asOf && w.end < asOf) return ['Ended', 'background: #EEF0F3; color: #4A5260'];
+      if (asOf && w.start <= asOf) return ['Active', 'background: #E6F4EA; color: #0B6B3A'];
+      return ['Scheduled', 'background: #FFF7D6; color: #7A5300'];
+    };
+    const chip = 'display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap; ';
+    const windows = st.windows.map((w) => {
+      const s = statusOf(w);
+      return { plant: 'Plant ' + w.plant, equip: w.equipLabel, repeat: w.repeat, reason: w.reason,
+        when: w.recurring ? this.clock(w.start) + '–' + this.clock(w.end) : (w.repeat === 'Once' ? this.fmt(w.start) + ' to ' + this.fmt(w.end) : 'From ' + this.fmt(w.start) + ', ' + this.clock(w.start.split('T')[1]) + '–' + this.clock(w.end.split('T')[1])),
+        status: s[0], statusStyle: chip + s[1], removeLabel: 'Remove window for ' + w.equipLabel,
+        remove: () => this.setState({ windows: this.state.windows.filter((x) => x.id !== w.id), toast: true, toastText: 'Window removed for ' + w.equipLabel + ', Plant ' + w.plant + '.' }) };
+    });
+    const field = (k) => (ev) => { const o = { error: '' }; o[k] = ev.target.value; this.setState(o); };
+    const nPts = pts.length;
+    const navAct = (ff) => { if (!ff || !ff.alerts || !ff.dates) return 0; const d = ff.dates[ff.dates.length - 1]; return ff.alerts.filter((a) => a.start.slice(0, 10) <= d && a.end.slice(0, 10) >= d && a.notify).length; };
+    return {
+      activeCount: navAct(f), hasActive: navAct(f) > 0,
+      plant: st.plant, equip: st.equip, start: st.start, end: st.end, repeat: st.repeat, reason: st.reason,
+      equipGroups: equipGroups,
+      equipNote: f ? 'Choose one of the ' + nPts + ' monitored points at Plant ' + st.plant + ', or the whole plant. The list comes from the data feed, so new points appear automatically.' : 'Loading the equipment list from the data feed…',
+      setPlant: (ev) => this.setState({ plant: ev.target.value, equip: '__all', error: '' }),
+      setEquip: field('equip'), setStart: field('start'), setEnd: field('end'), setRepeat: field('repeat'), setReason: field('reason'),
+      hasError: !!st.error, error: st.error,
+      windows: windows, noWindows: !windows.length, listNote: windows.length + ' window' + (windows.length === 1 ? '' : 's') + (f ? ' · status as of ' + this.fmt(asOf) : ''),
+      toast: st.toast, toastText: st.toastText,
+      closeToast: () => this.setState({ toast: false }),
+      reset: () => this.setState(Object.assign({}, this.blank)),
+      saveWindow: () => {
+        const s = this.state;
+        if (!s.start || !s.end) return this.setState({ error: 'Choose when the window starts and ends.' });
+        if (s.end <= s.start) return this.setState({ error: 'The window must end after it starts.' });
+        if (!s.reason.trim()) return this.setState({ error: 'Add a reason, so people know why alerts are quiet.' });
+        const pt = this.points(s.plant).find((p) => p.id === s.equip);
+        const label = s.equip === '__all' ? 'Whole plant' : pt ? pt.label : s.equip;
+        const w = { id: 'u' + (s.n + 1), plant: s.plant, equipLabel: label, start: s.start, end: s.end, repeat: s.repeat, reason: s.reason.trim() };
+        this.setState(Object.assign({}, this.blank, { plant: s.plant, windows: [w].concat(s.windows), n: s.n + 1, toast: true,
+          toastText: 'Window saved: ' + label + ', Plant ' + s.plant + ', from ' + this.fmt(s.start) + ' to ' + this.fmt(s.end) + ': its alerts will be suppressed; ammonia alarms still page.' }));
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
