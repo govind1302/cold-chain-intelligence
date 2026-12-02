@@ -601,6 +601,16 @@ example (most of its v3.2 matches were weekend engine-room alerts from bug 1).
 - Not run: blind2 (its labels are kept outside the repo by the project lead). Run it with `--candidate` before approval:
   `python tools/run_sim.py --run blind2 --out v3_3 --candidate` then `tools/score_sim.py ... --labels ~/cci_blind_labels/blind2_labels.csv`.
 
+### The design prototype now shows this model (`export_dashboard_feed.py`)
+The Cold Chain Monitor design prototype (claude.ai Design canvas) used to compute its own alerts in the browser (percentile
+"usual ranges", Critical/High/Medium/Low). Its screens now read only the model's results from `outputs/dashboard_feed.json`:
+every alert of every family with the model's level and status (standing items and explained alerts are listed, not sent),
+each sensor's verdict per day, its expected value and spread per hour (the band the sudden rule uses), and the 72-hour
+forecast; the Alert rules screen lists the model's rules read-only. The readings and operations records in the file are
+rebuilt from `data/cleaned_v2` and match the prototype's first hand-built file (every hourly array, rounds, work orders,
+non-routine shift-log entries, detectors), except that weather, energy and schedule are now kept on 10 days with no
+controller export. The file is not committed (about 6 MB); `run_all.py` rebuilds it.
+
 ### Found while testing (pre-existing in v3.2, not changed here)
 Food-safety alerts ARE explained away by sanitation windows, against the rule above ("food-safety alerts are never
 explained away"): `detect.py` `context()` marks an event "explained: sanitation window" when all its sensors are washdown
