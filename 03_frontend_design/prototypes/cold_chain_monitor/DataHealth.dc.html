@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Data health</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5F7}
+@media (min-width: 761px){nav.side-nav{position:sticky;top:0;align-self:flex-start;height:100vh;overflow-y:auto}}
+a{color:#1E4FBF}a:hover{color:#163B8F}
+button,select,input{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 1300px; display: flex; flex-wrap: wrap; background: #F4F5F7; color: #141820; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+
+<nav aria-label="Main" class="side-nav" style="flex: 1 1 200px; max-width: 100%; box-sizing: border-box; padding: 20px 12px; background: #141820; color: #E4E7EC; display: flex; flex-direction: column; gap: 4px">
+<div style="padding: 4px 10px 18px; font-size: 16px; font-weight: 700; color: #FFFFFF">Cold Chain Monitor</div>
+<a href="Dashboard.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Overview</a>
+<a href="Alerts.dc.html" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none"><span>Alerts</span><sc-if value="{{hasActive}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 700; background: #B42318; color: #FFFFFF; padding: 1px 7px; border-radius: 9px">{{activeCount}}</span></sc-if></a>
+<a href="DataHealth.dc.html" aria-current="page" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; background: #2A303A; color: #FFFFFF; font-weight: 600; text-decoration: none">Data health</a>
+<div style="padding: 18px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.8px; color: #8E96A3">SETTINGS</div>
+<a href="AlertRules.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Alert rules</a>
+<a href="Maintenance.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Maintenance windows</a>
+<a href="Notifications.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Notifications</a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 18px">
+
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700">Data health</h1>
+<span style="color: #4A5260; max-width: 720px">What the system cannot see. A quiet plant with missing data is not a healthy plant.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<span style="color: #4A5260">{{dateLong}}</span>
+<button type="button" onClick="{{prevDay}}" disabled="{{atFirst}}" aria-label="Previous day" style="{{prevStyle}}">‹</button>
+<label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Day</span><input type="date" value="{{date}}" min="{{minDate}}" max="{{maxDate}}" onChange="{{pickDate}}" style="height: 40px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 8px; font-size: 14px; background: #FFFFFF"></label>
+<button type="button" onClick="{{nextDay}}" disabled="{{atLatest}}" aria-label="Next day" style="{{nextStyle}}">›</button>
+<button type="button" onClick="{{goLatest}}" disabled="{{atLatest}}" style="{{latestStyle}}">Latest</button>
+</div>
+</header>
+
+<sc-if value="{{loading}}" hint-placeholder-val="{{false}}"><div style="padding: 40px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7; color: #4A5260">Loading…</div></sc-if>
+<sc-if value="{{error}}" hint-placeholder-val="{{false}}"><div style="padding: 20px; border-radius: 12px; background: #FDECEA; color: #8A1C12">The data feed could not be loaded. {{errorText}}</div></sc-if>
+
+<sc-if value="{{ready}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+
+<section aria-label="Feed status" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px">
+<sc-for list="{{feeds}}" as="p" hint-placeholder-count="3">
+<div style="{{p.cardStyle}}">
+<div style="display: flex; justify-content: space-between; align-items: center"><strong style="font-size: 17px">{{p.name}}</strong><span style="{{p.chipStyle}}">{{p.chip}}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #4A5260">Reports this day</span><span>{{p.reports}}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #4A5260">Missing</span><span style="text-align: right">{{p.missing}}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #4A5260">Valid hourly values</span><span>{{p.valid}}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #4A5260">Last day with data</span><span>{{p.last}}</span></div>
+</div>
+</sc-for>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">Exports received, by day</h2>
+<span style="font-size: 13px; color: #4A5260">{{calNote}}</span>
+</div>
+<div style="overflow-x: auto">
+<div style="display: flex; flex-direction: column; gap: 14px; min-width: 880px">
+<sc-for list="{{months}}" as="m" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 6px; align-items: start">
+<div style="font-weight: 600; padding-top: 2px">{{m.name}}</div>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<sc-for list="{{m.rows}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; gap: 3px; align-items: center">
+<span style="width: 60px; font-size: 12px; color: #4A5260">{{r.plant}}</span>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="30"><span title="{{c.tip}}" style="{{c.style}}"></span></sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #4A5260; align-items: center">
+<span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 16px; height: 16px; border-radius: 3px; background: #9FD5B3"></span>All reports</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 16px; height: 16px; border-radius: 3px; background: #F5C26B"></span>Some report groups missing</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 16px; height: 16px; border-radius: 3px; background: #FFFFFF; border: 2px solid #5B34B5; box-sizing: border-box"></span>No export</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 16px; height: 16px; border-radius: 3px; background: #141820"></span>Selected day</span>
+</div>
+<div style="font-size: 12px; color: #4A5260">June is the real sample, so only 8–9 June days were ever exported. The other months are simulated nightly history with realistic gaps.</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<section style="flex: 2 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">Sensor problems</h2>
+<div style="font-size: 13px; color: #4A5260">From the cleaning step. These values are blanked, so these points cannot raise real alerts while broken.</div>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 560px; border-collapse: collapse">
+<thead><tr style="text-align: left; color: #4A5260; font-size: 12px"><th style="padding: 8px 6px; font-weight: 600">Plant</th><th style="padding: 8px 6px; font-weight: 600">Point</th><th style="padding: 8px 6px; font-weight: 600">Problem</th><th style="padding: 8px 6px; font-weight: 600">Dates</th><th style="padding: 8px 6px; font-weight: 600">Hours</th><th style="padding: 8px 6px; font-weight: 600">Now</th></tr></thead>
+<tbody>
+<sc-for list="{{issues}}" as="s" hint-placeholder-count="4">
+<tr style="border-top: 1px solid #EEF0F3"><td style="padding: 9px 6px">{{s.plant}}</td><td style="padding: 9px 6px; font-weight: 600">{{s.point}}</td><td style="padding: 9px 6px">{{s.what}}</td><td style="padding: 9px 6px; color: #4A5260">{{s.dates}}</td><td style="padding: 9px 6px">{{s.hours}}</td><td style="padding: 9px 6px"><span style="{{s.nowStyle}}">{{s.now}}</span></td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+<section style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">Known gaps in what is exported</h2>
+<div style="padding: 10px 0; border-top: 1px solid #EEF0F3"><strong>Plant B setpoints</strong><div style="color: #4A5260">Read 0.0 in every export until Jun 10. Normal is learned from history instead.</div></div>
+<div style="padding: 10px 0; border-top: 1px solid #EEF0F3"><strong>Plant C setpoints</strong><div style="color: #4A5260">Not in the Temperature Report at all.</div></div>
+<div style="padding: 10px 0; border-top: 1px solid #EEF0F3"><strong>Update speed</strong><div style="color: #4A5260">Exports arrive nightly, so even a Critical alert reaches people the next morning. A faster feed is an open question for the client.</div></div>
+<h2 style="margin: 8px 0 0; font-size: 16px; font-weight: 700">Notifier</h2>
+<div style="color: #4A5260">Not connected in this prototype. Will show the last test message and any failed sends.</div>
+<a href="Notifications.dc.html" style="font-weight: 600">Notification settings</a>
+</section>
+</div>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { feed: null, err: '', date: '' };
+    this.what = { sensor_disconnected: 'Disconnected: reads −459.67°F', stuck_value: 'Stuck on one value all day', implausible_value: 'Physically impossible readings', export_truncated_zero_fill: 'Export wrote zeros (outage)' };
+  }
+  componentDidMount() {
+    fetch('/_blob/89aeb442561102f8f67a91724355cad9').then((r) => r.json())
+      .then((f) => this.setState({ feed: f, date: f.dates[f.dates.length - 1] }))
+      .catch((e) => this.setState({ err: String(e) }));
+  }
+  fmtD(d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+  renderVals() {
+    const st = this.state; const f = st.feed;
+    const atLatest = !f || st.date === f.dates[f.dates.length - 1], atFirst = !f || st.date === f.dates[0];
+    const navBtn = (off, extra) => 'height: 40px; border-radius: 8px; ' + extra + (off ? 'border: 1px solid #E4E7EC; background: #F4F5F7; color: #A0A6B1; cursor: not-allowed' : 'border: 1px solid #C9CED6; background: #FFFFFF; color: #141820; cursor: pointer');
+    const base = { atLatest: atLatest, atFirst: atFirst,
+      prevStyle: navBtn(atFirst, 'width: 40px; font-size: 18px; '), nextStyle: navBtn(atLatest, 'width: 40px; font-size: 18px; '), latestStyle: navBtn(atLatest, 'padding: 0 14px; font-size: 14px; font-weight: 600; '),
+      loading: !f && !st.err, error: !!st.err, errorText: st.err, ready: !!f, date: st.date };
+    if (!f) return Object.assign(base, { feeds: [], months: [], issues: [], activeCount: 0, hasActive: false, dateLong: '…' });
+    const date = st.date; const latest = f.dates[f.dates.length - 1];
+    const chip = 'display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 13px; font-size: 12px; font-weight: 700; ';
+    const feeds = ['A', 'B', 'C'].map((P) => {
+      const pl = f.plants[P]; const day = pl.days[date];
+      const ids = Object.keys(day ? day.h : {});
+      let tot = 0, ok = 0; ids.forEach((id) => day.h[id].forEach((v) => { tot++; if (v !== null) ok++; }));
+      const last = Object.keys(pl.days).filter((d) => d <= date && Object.keys(pl.days[d].h).length).sort().pop();
+      const none = !ids.length; const partial = day && (day.reports[0] < day.reports[1] || (tot && ok / tot < 0.9));
+      return { name: pl.name,
+        chip: none ? 'No export' : partial ? 'Partial' : 'Complete',
+        chipStyle: chip + (none ? 'border: 1.5px dashed #5B34B5; color: #5B34B5' : partial ? 'background: #FFF7D6; color: #7A5300' : 'background: #E6F4EA; color: #0B6B3A'),
+        cardStyle: 'display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 12px; background: #FFFFFF; ' + (none ? 'border: 2px dashed #5B34B5' : 'border: 1px solid #DDE1E7'),
+        reports: day ? day.reports[0] + ' of ' + day.reports[1] : '—',
+        missing: day && day.missing.length ? day.missing.join(', ') : (none ? 'Whole day' : 'Nothing'),
+        valid: tot ? (100 * ok / tot).toFixed(1) + '% (' + (tot - ok) + ' blank)' : '—',
+        last: last ? (last === date ? 'This day' : this.fmtD(last)) : '—' };
+    });
+    const monthsMap = {};
+    f.dates.forEach((d) => { const k = d.slice(0, 7); (monthsMap[k] = monthsMap[k] || []).push(d); });
+    let noneCount = 0, partCount = 0;
+    const months = Object.keys(monthsMap).sort().map((k) => ({
+      name: new Date(k + '-15T12:00:00').toLocaleDateString('en-US', { month: 'long' }),
+      rows: ['A', 'B', 'C'].map((P) => ({ plant: 'Plant ' + P, cells: monthsMap[k].map((d) => {
+        const day = f.plants[P].days[d]; const none = !day || !Object.keys(day.h).length; const part = !none && day.reports[0] < day.reports[1];
+        if (none) noneCount++; else if (part) partCount++;
+        const sel = d === date;
+        const bg = sel ? 'background: #141820' : none ? 'background: #FFFFFF; border: 2px solid #5B34B5' : part ? 'background: #F5C26B' : 'background: #9FD5B3';
+        return { tip: 'Plant ' + P + ', ' + this.fmtD(d) + ': ' + (none ? 'no export' : part ? 'missing ' + day.missing.join(', ') : 'all ' + day.reports[1] + ' reports'), style: 'width: 22px; height: 18px; border-radius: 3px; box-sizing: border-box; flex: 0 0 22px; ' + bg };
+      }) }))
+    }));
+    const issues = [];
+    ['A', 'B', 'C'].forEach((P) => {
+      const pl = f.plants[P]; const lab = {}; pl.points.forEach((p) => { lab[p.id] = p.label; });
+      const seen = {};
+      pl.sensorIssues.forEach((s) => {
+        if (s.flag === 'export_truncated_zero_fill') { if (seen.trunc) { seen.trunc.n++; return; } seen.trunc = { n: 1, s: s }; return; }
+        const act = s.first <= date && s.last >= date;
+        issues.push({ plant: 'Plant ' + P, point: lab[s.point] || s.point, what: this.what[s.flag] || s.flag.replace(/_/g, ' '), dates: s.first === s.last ? this.fmtD(s.first) : this.fmtD(s.first) + ' – ' + this.fmtD(s.last), hours: String(s.hours), start: s.first,
+          now: act ? 'Broken this day' : s.first > date ? 'Later' : 'Ended', nowStyle: chip + (act ? 'border: 1.5px dashed #5B34B5; color: #5B34B5' : 'background: #EEF0F3; color: #4A5260') });
+      });
+      if (seen.trunc) { const s = seen.trunc.s; const act = s.first <= date && s.last >= date;
+        issues.push({ plant: 'Plant ' + P, point: seen.trunc.n + ' points', what: this.what[s.flag], dates: this.fmtD(s.first) + ', from 2 p.m.', hours: String(seen.trunc.n * 10), start: s.first,
+          now: act ? 'This day' : s.first > date ? 'Later' : 'Ended', nowStyle: chip + (act ? 'border: 1.5px dashed #5B34B5; color: #5B34B5' : 'background: #EEF0F3; color: #4A5260') }); }
+    });
+    const vis = issues.filter((s) => s.start <= date).sort((a, b) => (a.now === b.now ? (a.start < b.start ? 1 : -1) : a.now.indexOf('day') >= 0 ? -1 : 1));
+    const step = (k) => () => { const i = f.dates.indexOf(this.state.date) + k; if (i >= 0 && i < f.dates.length) this.setState({ date: f.dates[i] }); };
+    const active = f.alerts.filter((a) => a.start.slice(0, 10) <= date && a.end.slice(0, 10) >= date && a.notify);
+    return Object.assign(base, {
+      dateLong: new Date(date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + (date === latest ? ' · latest' : ''),
+      minDate: f.dates[0], maxDate: latest, prevDay: step(-1), nextDay: step(1), goLatest: () => this.setState({ date: latest }),
+      pickDate: (e) => { if (f.dates.indexOf(e.target.value) >= 0) this.setState({ date: e.target.value }); },
+      feeds: feeds, months: months, issues: vis, calNote: noneCount + ' plant-days with no export · ' + partCount + ' with report groups missing (Apr 1 – ' + this.fmtD(latest) + ')',
+      activeCount: active.length, hasActive: active.length > 0
+    });
+  }
+}
+</script>
+</body>
+</html>

@@ -42,6 +42,19 @@ SHOULD_NOT = {
 }
 
 
+# Strict scoring (v3.3 candidate, reported next to the standard score, never instead of it). The standard score counts
+# an event as caught when ANY alert touches its sensors in its window, including alerts that never notify (standing items,
+# "explained") and, for whole-plant events, any hourly alert at that plant that day. Strict scoring asks more:
+#   1. only alerts that notify someone count (status "new" or "getting worse");
+#   2. whole-plant events need an alert on the sensor that shows the event (below), not just any alert at the plant;
+#   3. a "standing item" target needs a notifying alert at some point AND the standing item.
+# False alerts are then every notifying detection alert that no event matches under these rules.
+STRICT_POINTS = {
+    "E01": ["hpr_v1_level"],                                  # receiver at 0% during production
+    "E02": ["compressors", "motor_load_c01"],                  # C-1 out, no backup (comp_trip writes "compressors")
+    "E14": ["compressors"],                                    # power blip: compressor trip
+}
+
 EXTRA = ["alerts_ammonia.csv", "alerts_setpoint.csv", "alerts_ops.csv",   # Phase 1 rule modules
          "alerts_compressor.csv"]                                          # v3.2: compressor health (Phase 3 model 1)
 # Statuses that notify someone. "getting worse" re-notifies an open issue whose rate clearly rose (ammonia A4/A5).
@@ -78,18 +91,23 @@ def matches(al, plant, pts, s, e):
     return hit
 
 
-def score(al):
+def score(al, strict=False):
     al = al.copy()
     al["matched"] = False
     rows = []
     for eid, (p, pts, s, e, target) in SHOULD_ALERT.items():
         hit = matches(al, p, pts, s, e)
+        standing = (al[hit].status == "standing item").any()
+        if strict:
+            hit &= al.status.isin(NOTIFY)
+            if pts == ALL and eid in STRICT_POINTS:
+                hit &= al.points.apply(lambda x: bool(set(x.split(",")) & set(STRICT_POINTS[eid])))
         al.loc[hit, "matched"] = True
         h = al[hit].sort_values("date")
         first = h.date.iloc[0] if len(h) else None
         lead = (pd.Timestamp(first) - pd.Timestamp(s)).days if first else None
         met = {"same day": first == s, "by 2026-06-02": first is not None and first <= "2026-06-02",
-               "standing item": (h.status == "standing item").any()}.get(target, first is not None)
+               "standing item": standing and (first is not None if strict else True)}.get(target, first is not None)
         rows.append({"event": eid, "plant": p, "caught": first is not None, "first_alert": first, "days_after_start": lead,
                      "highest_level": max(h.level, key=RANK.get) if len(h) else None, "target": target or "caught", "target_met": bool(met)})
     caught = pd.DataFrame(rows)
@@ -132,6 +150,16 @@ if __name__ == "__main__":
     print("\nfalse alerts by rule (Jul-Sep):"); print(fa[fa.date >= "2026-07-01"].groupby(["plant_code", "rules"]).size().sort_values(ascending=False).head(15).to_string())
     caught.to_csv(cfg.OUT / "score_should_alert.csv", index=False); quiet.to_csv(cfg.OUT / "score_should_not.csv", index=False)
     fal.to_csv(cfg.OUT / "score_false_alerts.csv", index=False)
+    # Strict scoring (see STRICT_POINTS): reported next to the standard score.
+    s_caught, _, s_fal, s_fa = score(al, strict=True)
+    print("\nSTRICT SCORING (only notifying alerts count; whole-plant events need the sensor that shows the event)")
+    print(s_caught.to_string(index=False))
+    print(f"\nstrict: caught {s_caught.caught.sum()}/{len(s_caught)} | targets met {s_caught.target_met.sum()}/{len(s_caught)}")
+    print(s_fal[["plant", "false_alerts_jul_sep", "per_week", "false_alerts_june_real"]].to_string(index=False))
+    s_caught.to_csv(cfg.OUT / "score_strict_should_alert.csv", index=False)
+    s_fal.to_csv(cfg.OUT / "score_strict_false_alerts.csv", index=False)
+    fa.to_csv(cfg.OUT / "score_false_alert_list.csv", index=False)
+    s_fa.to_csv(cfg.OUT / "score_strict_false_alert_list.csv", index=False)
     # How many alerts each rule raises (all alerts, by plant and period; "new" = would page someone).
     rc = al.assign(rule=al.rules.str.split(","), period=al.date.map(lambda d: "Apr-May" if d < "2026-06-01" else "June (real)" if d < "2026-07-01" else "Jul-Sep"))
     rc = rc.explode("rule")

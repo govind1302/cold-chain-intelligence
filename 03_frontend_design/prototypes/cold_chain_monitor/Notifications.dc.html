@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notification settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5F7}
+@media (min-width: 761px){nav.side-nav{position:sticky;top:0;align-self:flex-start;height:100vh;overflow-y:auto}}
+a{color:#1E4FBF}a:hover{color:#163B8F}
+button,select,input,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 1500px; display: flex; flex-wrap: wrap; background: #F4F5F7; color: #141820; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+
+<nav aria-label="Main" class="side-nav" style="flex: 1 1 200px; max-width: 100%; box-sizing: border-box; padding: 20px 12px; background: #141820; color: #E4E7EC; display: flex; flex-direction: column; gap: 4px">
+<div style="padding: 4px 10px 18px; font-size: 16px; font-weight: 700; color: #FFFFFF">Cold Chain Monitor</div>
+<a href="Dashboard.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Overview</a>
+<a href="Alerts.dc.html" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none"><span>Alerts</span><sc-if value="{{hasActive}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 700; background: #B42318; color: #FFFFFF; padding: 1px 7px; border-radius: 9px">{{activeCount}}</span></sc-if></a>
+<a href="DataHealth.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Data health</a>
+<div style="padding: 18px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.8px; color: #8E96A3">SETTINGS</div>
+<a href="AlertRules.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Alert rules</a>
+<a href="Maintenance.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Maintenance windows</a>
+<a href="Notifications.dc.html" aria-current="page" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; background: #2A303A; color: #FFFFFF; font-weight: 600; text-decoration: none">Notifications</a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 18px">
+<header style="display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700">Notifications</h1>
+<p style="margin: 0; color: #4A5260">Who gets alerts, how, and what happens if nobody answers.</p>
+</div>
+<div style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #E4E7EC; white-space: nowrap">
+<sc-for list="{{plantTabs}}" as="t" hint-placeholder-count="3"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+</div>
+</header>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{false}}"><div role="status" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; background: #E6F4EA; color: #0B6B3A; font-weight: 600"><span>{{toastText}}</span><button type="button" onClick="{{closeToast}}" style="height: 32px; padding: 0 12px; border: 1px solid #0B6B3A; border-radius: 8px; background: transparent; color: #0B6B3A; font-weight: 600; cursor: pointer">Dismiss</button></div></sc-if>
+
+<section style="display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+<div><h2 style="margin: 0; font-size: 16px; font-weight: 700">On-call roster, {{plantName}}</h2><span style="font-size: 13px; color: #4A5260">Escalation goes down the list in order. People marked for several plants appear in each.</span></div>
+<button type="button" onClick="{{addPerson}}" style="height: 38px; padding: 0 14px; border: 0; border-radius: 8px; background: #141820; color: #FFFFFF; font-size: 14px; font-weight: 600; cursor: pointer">+ Add person</button>
+</div>
+<sc-if value="{{addingRole}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: #F4F5F7">
+<label style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600">New role</span><input value="{{newRole}}" onChange="{{setNewRole}}" placeholder="e.g. Quality manager" style="height: 34px; width: 220px; padding: 0 8px; border: 1px solid #C9CED6; border-radius: 6px; font-size: 14px"></label>
+<button type="button" onClick="{{saveRole}}" style="height: 34px; padding: 0 12px; border: 0; border-radius: 6px; background: #141820; color: #FFFFFF; font-weight: 600; cursor: pointer">Add role</button>
+<button type="button" onClick="{{cancelRole}}" style="height: 34px; padding: 0 12px; border: 1px solid #C9CED6; border-radius: 6px; background: #FFFFFF; cursor: pointer">Cancel</button>
+<span style="font-size: 12px; color: #4A5260">New roles appear in every role menu.</span>
+</div>
+</sc-if>
+<div style="overflow-x: auto; position: relative">
+<table style="width: 100%; min-width: 1180px; border-collapse: collapse">
+<thead><tr style="text-align: left; color: #4A5260; font-size: 12px"><th style="padding: 8px 6px; font-weight: 600; width: 40px">Step</th><th style="padding: 8px 6px; font-weight: 600">Role</th><th style="padding: 8px 6px; font-weight: 600">Name</th><th style="padding: 8px 6px; font-weight: 600">Phone</th><th style="padding: 8px 6px; font-weight: 600">Email</th><th style="padding: 8px 6px; font-weight: 600">Covers</th><th style="padding: 8px 6px; font-weight: 600">Plants</th><th style="padding: 8px 6px; font-weight: 600"></th></tr></thead>
+<tbody>
+<sc-for list="{{roster}}" as="r" hint-placeholder-count="4">
+<tr style="border-top: 1px solid #EEF0F3">
+<td style="padding: 8px 6px; font-weight: 700">{{r.step}}</td>
+<td style="padding: 8px 6px"><span style="display: flex; align-items: center; gap: 4px">
+<label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Role, step {{r.step}}</span>
+<select value="{{r.role}}" onChange="{{r.setRole}}" style="height: 36px; width: 190px; padding: 0 6px; border: 1px solid #C9CED6; border-radius: 8px; background: #FFFFFF; font-size: 14px; color: #141820"><sc-for list="{{roles}}" as="ro" hint-placeholder-count="6"><option value="{{ro}}">{{ro}}</option></sc-for></select></label>
+<button type="button" onClick="{{openRole}}" aria-label="Add a new role" title="Add a new role" style="width: 30px; height: 30px; padding: 0; border: 1px solid #C9CED6; border-radius: 6px; background: #FFFFFF; color: #1E4FBF; font-size: 16px; font-weight: 700; cursor: pointer">+</button>
+</span></td>
+<td style="padding: 8px 6px"><label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Name, step {{r.step}}</span><input value="{{r.name}}" onChange="{{r.setName}}" placeholder="Full name" style="height: 36px; width: 150px; padding: 0 8px; border: 1px solid #C9CED6; border-radius: 8px; font-size: 14px"></label></td>
+<td style="padding: 8px 6px"><label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Phone, step {{r.step}}</span><input type="tel" value="{{r.phone}}" onChange="{{r.setPhone}}" placeholder="+1 555 000 0000" style="height: 36px; width: 140px; padding: 0 8px; border: 1px solid #C9CED6; border-radius: 8px; font-size: 14px"></label></td>
+<td style="padding: 8px 6px"><label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Email, step {{r.step}}</span><input type="email" value="{{r.email}}" onChange="{{r.setEmail}}" placeholder="name@company.com" style="{{r.emailStyle}}"></label></td>
+<td style="padding: 8px 6px"><label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Covers, step {{r.step}}</span><input value="{{r.covers}}" onChange="{{r.setCovers}}" placeholder="e.g. Mon–Fri 6 a.m.–6 p.m." style="height: 36px; width: 180px; padding: 0 8px; border: 1px solid #C9CED6; border-radius: 8px; font-size: 14px"></label></td>
+<td style="padding: 8px 6px"><span style="display: flex; align-items: center; gap: 4px">
+<sc-for list="{{r.plantBtns}}" as="pb" hint-placeholder-count="3"><button type="button" aria-pressed="{{pb.on}}" onClick="{{pb.toggle}}" aria-label="{{pb.aria}}" style="{{pb.style}}">{{pb.label}}</button></sc-for>
+<button type="button" onClick="{{r.allPlants}}" style="{{r.allStyle}}">All</button>
+</span></td>
+<td style="padding: 8px 6px; white-space: nowrap"><button type="button" onClick="{{r.test}}" style="height: 34px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 8px; background: #FFFFFF; font-size: 13px; cursor: pointer">Send test</button>
+<button type="button" onClick="{{r.remove}}" aria-label="{{r.removeLabel}}" style="height: 34px; padding: 0 10px; margin-left: 4px; border: 1px solid #C9CED6; border-radius: 8px; background: #FFFFFF; color: #8A1C12; font-size: 13px; cursor: pointer">Remove</button></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<sc-if value="{{emptyRoster}}" hint-placeholder-val="{{false}}"><div style="color: #8A1C12; font-weight: 600">Nobody covers {{plantName}}. Critical alerts would reach no one.</div></sc-if>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">Routing by priority</h2>
+<div style="overflow-x: auto; position: relative">
+<table style="width: 100%; min-width: 760px; border-collapse: collapse">
+<thead><tr style="text-align: left; color: #4A5260; font-size: 12px"><th style="padding: 8px 6px; font-weight: 600">Priority</th><th style="padding: 8px 6px; font-weight: 600">First message</th><th style="padding: 8px 6px; font-weight: 600">If not acknowledged in</th><th style="padding: 8px 6px; font-weight: 600">Then</th></tr></thead>
+<tbody>
+<tr style="border-top: 1px solid #EEF0F3"><td style="padding: 10px 6px"><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px; background: #B42318; color: #FFFFFF; font-size: 12px; font-weight: 700">CRITICAL</span></td><td style="padding: 10px 6px">Text message + phone call to step 1</td><td style="padding: 10px 6px"><label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Critical escalation minutes</span><select value="{{critMin}}" onChange="{{setCrit}}" style="height: 36px; padding: 0 8px; border: 1px solid #C9CED6; border-radius: 8px; font-size: 14px; background: #FFFFFF"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></label></td><td style="padding: 10px 6px">Call the next step; repeat until someone acknowledges</td></tr>
+<tr style="border-top: 1px solid #EEF0F3"><td style="padding: 10px 6px"><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px; border: 1.5px solid #C2410C; color: #9A3A00; font-size: 12px; font-weight: 700">ATTENTION</span></td><td style="padding: 10px 6px">Text message + email to step 1</td><td style="padding: 10px 6px"><label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Attention escalation minutes</span><select value="{{highMin}}" onChange="{{setHigh}}" style="height: 36px; padding: 0 8px; border: 1px solid #C9CED6; border-radius: 8px; font-size: 14px; background: #FFFFFF"><option value="30">30 min</option><option value="60">60 min</option><option value="120">2 hours</option></select></label></td><td style="padding: 10px 6px">Text message to the next step</td></tr>
+<tr style="border-top: 1px solid #EEF0F3"><td style="padding: 10px 6px"><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px; background: #FFF7D6; color: #7A5300; font-size: 12px; font-weight: 700">WATCH</span></td><td style="padding: 10px 6px">Daily digest email</td><td style="padding: 10px 6px; color: #4A5260">No escalation</td><td style="padding: 10px 6px; color: #4A5260">Shown in the app</td></tr>
+<tr style="border-top: 1px solid #EEF0F3"><td style="padding: 10px 6px"><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px; background: #EEF0F3; color: #4A5260; font-size: 12px; font-weight: 700">STANDING · EXPLAINED</span></td><td style="padding: 10px 6px">Listed in the daily digest, never pushed</td><td style="padding: 10px 6px; color: #4A5260">No escalation</td><td style="padding: 10px 6px; color: #4A5260">Shown in the app</td></tr>
+</tbody>
+</table>
+</div>
+<label style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><span style="font-weight: 600">Daily digest sent at</span>
+<select value="{{digest}}" onChange="{{setDigest}}" style="height: 36px; padding: 0 8px; border: 1px solid #C9CED6; border-radius: 8px; font-size: 14px; background: #FFFFFF"><option value="6:00 a.m.">6:00 a.m.</option><option value="7:00 a.m.">7:00 a.m.</option><option value="8:00 a.m.">8:00 a.m.</option></select>
+<span style="color: #4A5260">after the nightly export is processed</span></label>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7">
+<div><h2 style="margin: 0; font-size: 16px; font-weight: 700">Message templates</h2><span style="font-size: 13px; color: #4A5260">One per issue, as a text message and an email. Same for all plants. Fields in double braces are filled in when the alert is sent.</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<div role="tablist" aria-label="Issue" style="flex: 0 0 230px; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{issues}}" as="is" hint-placeholder-count="9"><button type="button" role="tab" aria-selected="{{is.on}}" onClick="{{is.pick}}" style="{{is.style}}">{{is.label}}</button></sc-for>
+</div>
+<div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #E4E7EC; align-self: flex-start">
+<sc-for list="{{channels}}" as="ch" hint-placeholder-count="2"><button type="button" aria-pressed="{{ch.on}}" onClick="{{ch.pick}}" style="{{ch.style}}">{{ch.label}}</button></sc-for>
+</div>
+<sc-if value="{{isEmail}}" hint-placeholder-val="{{false}}">
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600">Subject</span><input value="{{tplSubject}}" onChange="{{setSubject}}" style="height: 38px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 8px; font-size: 14px; font-family: ui-monospace, Menlo, monospace"></label>
+</sc-if>
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600">{{bodyLabel}}</span>
+<textarea value="{{tplBody}}" onChange="{{setBody}}" rows="{{bodyRows}}" style="padding: 10px; border: 1px solid #C9CED6; border-radius: 8px; font-size: 14px; line-height: 1.5; font-family: ui-monospace, Menlo, monospace; resize: vertical"></textarea></label>
+<sc-if value="{{isSms}}" hint-placeholder-val="{{true}}"><div style="{{smsCountStyle}}">{{smsCount}}</div></sc-if>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 700; color: #4A5260; letter-spacing: 0.5px">FIELDS · click to add at the end</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{vars}}" as="vr" hint-placeholder-count="10"><button type="button" onClick="{{vr.add}}" title="{{vr.desc}}" style="height: 28px; padding: 0 8px; border: 1px solid #C9CED6; border-radius: 6px; background: #F9FAFB; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: #1E4FBF; cursor: pointer">{{vr.name}}</button></sc-for>
+</div>
+</div>
+<div style="display: flex; gap: 8px">
+<button type="button" onClick="{{resetTpl}}" style="height: 36px; padding: 0 12px; border: 1px solid #C9CED6; border-radius: 8px; background: #FFFFFF; font-size: 13px; cursor: pointer">Restore default</button>
+</div>
+</div>
+</div>
+</section>
+
+<div><button type="button" onClick="{{save}}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #141820; color: #FFFFFF; font-size: 15px; font-weight: 700; cursor: pointer">Save settings</button></div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const B = (v) => '{{' + v + '}}';
+    this.vars = [
+      ['level', 'Alert level, e.g. CRITICAL'], ['plant', 'Plant name'], ['point', 'Room or equipment'], ['value', 'Latest reading with unit'],
+      ['limit', 'Threshold that was crossed'], ['duration', 'How long it has lasted'], ['started_at', 'When it started'], ['ack_link', 'Link to acknowledge'],
+      ['recipient_name', 'Who receives this message'], ['what_to_check', 'Suggested checks'], ['notified', 'Who else has been told'], ['escalated_from', 'Who did not acknowledge'],
+      ['minutes', 'Minutes without acknowledgement'], ['alert_list', 'List of alerts (digest)'], ['data_issues', 'Data issues (digest)'], ['date', 'Date of the report']
+    ].map((v) => ({ key: v[0], name: B(v[0]), desc: v[1] }));
+    const sig = '\n\nCold Chain Monitor';
+    const body = (lead) => 'Hi ' + B('recipient_name') + ',\n\n' + lead + '\n\nWhat to check:\n' + B('what_to_check') + '\n\nAcknowledge: ' + B('ack_link') + '\nAlso notified: ' + B('notified') + sig;
+    this.defaults = {
+      cold: { sms: B('level') + ' · ' + B('plant') + ' · ' + B('point') + ' at ' + B('value') + ', above ' + B('limit') + ' for ' + B('duration') + '. Ack: ' + B('ack_link'),
+        subject: '[' + B('level') + '] ' + B('plant') + ': ' + B('point') + ' above ' + B('limit') + ' for ' + B('duration'),
+        body: body(B('point') + ' at ' + B('plant') + ' is at ' + B('value') + ', above the ' + B('limit') + ' food-safety limit for ' + B('duration') + ' (since ' + B('started_at') + ').') },
+      freezer: { sms: B('level') + ' · ' + B('plant') + ' · ' + B('point') + ' at ' + B('value') + ', above ' + B('limit') + ' (thawing) for ' + B('duration') + '. Ack: ' + B('ack_link'),
+        subject: '[' + B('level') + '] ' + B('plant') + ': ' + B('point') + ' above ' + B('limit'),
+        body: body(B('point') + ' at ' + B('plant') + ' is at ' + B('value') + ', above ' + B('limit') + ' for ' + B('duration') + ' (since ' + B('started_at') + '). Frozen product may be thawing.') },
+      system: { sms: B('level') + ' · ' + B('plant') + ' · ' + B('point') + ' at ' + B('value') + ' since ' + B('started_at') + '. Rooms may warm. Ack: ' + B('ack_link'),
+        subject: '[' + B('level') + '] ' + B('plant') + ': ' + B('point') + ' at ' + B('value'),
+        body: body(B('point') + ' at ' + B('plant') + ' has been at ' + B('value') + ' (limit ' + B('limit') + ') since ' + B('started_at') + '. Rooms fed by this system may start to warm.') },
+      compressor: { sms: B('level') + ' · ' + B('plant') + ' · ' + B('point') + ' stopped at ' + B('started_at') + ' with no backup running. Ack: ' + B('ack_link'),
+        subject: '[' + B('level') + '] ' + B('plant') + ': ' + B('point') + ' stopped',
+        body: body(B('point') + ' at ' + B('plant') + ' dropped to ' + B('value') + ' at ' + B('started_at') + ' and no other compressor picked up the load.') },
+      engine: { sms: B('level') + ' · ' + B('plant') + ' · Engine room at ' + B('value') + ' for ' + B('duration') + '. Ack: ' + B('ack_link'),
+        subject: '[' + B('level') + '] ' + B('plant') + ': engine room at ' + B('value'),
+        body: body('The engine room at ' + B('plant') + ' is at ' + B('value') + ' (limit ' + B('limit') + ') for ' + B('duration') + '. Ventilation or an exhaust fan may be failing.') },
+      nh3: { sms: B('level') + ' AMMONIA · ' + B('plant') + ' · ' + B('point') + ' reads ' + B('value') + ' (limit ' + B('limit') + '). Follow the ammonia response plan. Ack: ' + B('ack_link'),
+        subject: '[' + B('level') + '] AMMONIA ' + B('plant') + ': ' + B('point') + ' at ' + B('value'),
+        body: body('Ammonia detector ' + B('point') + ' at ' + B('plant') + ' reads ' + B('value') + ', above ' + B('limit') + ', since ' + B('started_at') + '. Follow the ammonia emergency response plan before entering the area.') },
+      data: { sms: B('plant') + ' · ' + B('point') + ': no valid reading since ' + B('started_at') + '. This point cannot raise alerts until fixed.',
+        subject: 'Data issue at ' + B('plant') + ': ' + B('point'),
+        body: 'Hi ' + B('recipient_name') + ',\n\n' + B('point') + ' at ' + B('plant') + ' has had no valid reading since ' + B('started_at') + ' (' + B('duration') + '). Until it is fixed it cannot raise alerts.\n\nOpen a work order and add it to known faults: ' + B('ack_link') + sig },
+      escalation: { sms: 'ESCALATED · ' + B('level') + ' · ' + B('plant') + ' · ' + B('point') + ': not acknowledged by ' + B('escalated_from') + ' for ' + B('minutes') + ' min. Ack: ' + B('ack_link'),
+        subject: '[ESCALATED ' + B('level') + '] ' + B('plant') + ': ' + B('point') + ' not acknowledged',
+        body: 'Hi ' + B('recipient_name') + ',\n\nThis ' + B('level') + ' alert was not acknowledged by ' + B('escalated_from') + ' within ' + B('minutes') + ' minutes, so it now comes to you.\n\n' + B('point') + ' at ' + B('plant') + ': ' + B('value') + ' since ' + B('started_at') + '.\n\nAcknowledge: ' + B('ack_link') + sig },
+      digest: { sms: '', subject: B('plant') + ' daily summary, ' + B('date'),
+        body: 'Hi ' + B('recipient_name') + ',\n\nOpen Watch alerts and standing items:\n' + B('alert_list') + '\n\nData issues:\n' + B('data_issues') + '\n\nOpen the dashboard: ' + B('ack_link') + sig }
+    };
+    this.issues = [['cold', 'Cold room above 41°F'], ['freezer', 'Freezer thawing'], ['system', 'Receiver or pressure'], ['compressor', 'Compressor trip'], ['engine', 'Engine room hot'], ['nh3', 'Ammonia'], ['data', 'Sensor or data issue'], ['escalation', 'Escalation'], ['digest', 'Daily digest (email only)']];
+    const mk = (id, role, covers, plants) => ({ id: id, role: role, name: '', phone: '', email: '', covers: covers, plants: plants });
+    const people = [];
+    ['A', 'B', 'C'].forEach((P) => {
+      people.push(mk(P + '1', 'Day refrigeration tech', 'Mon–Fri 6 a.m.–6 p.m.', [P]));
+      people.push(mk(P + '2', 'Night operator', 'Every night 6 p.m.–6 a.m.', [P]));
+      people.push(mk(P + '3', 'Shift supervisor', 'All shifts, backup', [P]));
+      people.push(mk(P + '4', 'Plant manager', 'Escalation only', [P]));
+    });
+    people.push(mk('G1', 'General manager', 'Critical only', ['A', 'B', 'C']));
+    this.state = { plant: 'A', people: people, n: 0,
+      roles: ['Day refrigeration tech', 'Night operator', 'Shift supervisor', 'Maintenance lead', 'Plant manager', 'Quality manager', 'General manager'],
+      addingRole: false, newRole: '', critMin: '15', highMin: '60', digest: '6:00 a.m.', toast: false, toastText: '',
+      tpl: JSON.parse(JSON.stringify(this.defaults)), issue: 'cold', channel: 'sms', feed: null };
+  }
+  componentDidMount() {
+    fetch('/_blob/89aeb442561102f8f67a91724355cad9').then((r) => r.json()).then((f) => this.setState({ feed: f })).catch(() => {});
+  }
+  renderVals() {
+    const st = this.state; const P = st.plant;
+    const upd = (id, k) => (e) => this.setState({ people: this.state.people.map((x) => (x.id === id ? Object.assign({}, x, { [k]: e.target.value }) : x)) });
+    const setPlants = (id, plants) => this.setState({ people: this.state.people.map((x) => (x.id === id ? Object.assign({}, x, { plants: plants }) : x)) });
+    const chipStyle = (on) => 'min-width: 30px; height: 30px; padding: 0 6px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; ' + (on ? 'background: #141820; color: #FFFFFF; border: 1px solid #141820' : 'background: #FFFFFF; color: #4A5260; border: 1px solid #C9CED6');
+    const mine = st.people.filter((x) => x.plants.indexOf(P) >= 0);
+    const roster = mine.map((x, i) => {
+      const all = x.plants.length === 3; const badEmail = x.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.email);
+      return { step: String(i + 1), role: x.role, name: x.name, phone: x.phone, email: x.email, covers: x.covers,
+        setRole: upd(x.id, 'role'), setName: upd(x.id, 'name'), setPhone: upd(x.id, 'phone'), setEmail: upd(x.id, 'email'), setCovers: upd(x.id, 'covers'),
+        emailStyle: 'height: 36px; width: 190px; padding: 0 8px; border-radius: 8px; font-size: 14px; ' + (badEmail ? 'border: 1.5px solid #B42318; background: #FDECEA' : 'border: 1px solid #C9CED6'),
+        plantBtns: ['A', 'B', 'C'].map((k) => { const on = x.plants.indexOf(k) >= 0; return { label: k, on: on, aria: (on ? 'Remove from' : 'Add to') + ' Plant ' + k, style: chipStyle(on),
+          toggle: () => { const pl = on ? x.plants.filter((q) => q !== k) : x.plants.concat([k]).sort(); if (!pl.length) return; setPlants(x.id, pl); } }; }),
+        allPlants: () => setPlants(x.id, ['A', 'B', 'C']), allStyle: chipStyle(all).replace('min-width: 30px', 'min-width: 40px'),
+        test: () => this.setState({ toast: true, toastText: 'Test message queued for ' + (x.name || x.role) + ' (prototype: nothing is actually sent).' }),
+        remove: () => this.setState({ people: this.state.people.filter((q) => q.id !== x.id), toast: true, toastText: (x.name || x.role) + ' removed from the roster.' }),
+        removeLabel: 'Remove ' + (x.name || x.role) };
+    });
+    const tabStyle = (on) => 'height: 34px; padding: 0 12px; border: 0; border-radius: 7px; font-size: 13px; cursor: pointer; ' + (on ? 'background: #FFFFFF; color: #141820; font-weight: 700' : 'background: transparent; color: #4A5260; font-weight: 500');
+    // templates
+    const issue = st.issue; const emailOnly = issue === 'digest'; const channel = emailOnly ? 'email' : st.channel;
+    const t = st.tpl[issue];
+    const setTpl = (k) => (e) => { const tp = JSON.parse(JSON.stringify(this.state.tpl)); tp[issue][k] = e.target.value; this.setState({ tpl: tp }); };
+    const bodyKey = channel === 'sms' ? 'sms' : 'body';
+    const smsLen = (t.sms || '').length;
+    const navAct = (ff) => { if (!ff || !ff.alerts || !ff.dates) return 0; const d = ff.dates[ff.dates.length - 1]; return ff.alerts.filter((a) => a.start.slice(0, 10) <= d && a.end.slice(0, 10) >= d && a.notify).length; };
+    return {
+      activeCount: navAct(st.feed), hasActive: navAct(st.feed) > 0,
+      plantName: 'Plant ' + P, roster: roster, emptyRoster: !roster.length, roles: st.roles,
+      plantTabs: ['A', 'B', 'C'].map((k) => ({ label: 'Plant ' + k, on: P === k, style: tabStyle(P === k), pick: () => this.setState({ plant: k }) })),
+      addPerson: () => { const id = 'n' + (this.state.n + 1); this.setState({ n: this.state.n + 1, people: this.state.people.concat([{ id: id, role: 'Shift supervisor', name: '', phone: '', email: '', covers: '', plants: [P] }]) }); },
+      addingRole: st.addingRole, newRole: st.newRole,
+      openRole: () => this.setState({ addingRole: true, newRole: '' }), cancelRole: () => this.setState({ addingRole: false }),
+      setNewRole: (e) => this.setState({ newRole: e.target.value }),
+      saveRole: () => { const r = this.state.newRole.trim(); if (!r) return; this.setState({ roles: this.state.roles.indexOf(r) >= 0 ? this.state.roles : this.state.roles.concat([r]), addingRole: false, toast: true, toastText: 'Role "' + r + '" added. Pick it in any role menu.' }); },
+      critMin: st.critMin, highMin: st.highMin, digest: st.digest,
+      setCrit: (e) => this.setState({ critMin: e.target.value }), setHigh: (e) => this.setState({ highMin: e.target.value }), setDigest: (e) => this.setState({ digest: e.target.value }),
+      issues: this.issues.map((x) => ({ label: x[1], on: x[0] === issue, pick: () => this.setState({ issue: x[0] }),
+        style: 'height: 36px; padding: 0 12px; border-radius: 8px; font-size: 13px; text-align: left; cursor: pointer; ' + (x[0] === issue ? 'background: #141820; color: #FFFFFF; border: 1px solid #141820; font-weight: 600' : 'background: #FFFFFF; color: #141820; border: 1px solid #DDE1E7') })),
+      channels: (emailOnly ? [['email', 'Email']] : [['sms', 'Text message'], ['email', 'Email']]).map((c) => ({ label: c[1], on: c[0] === channel, style: tabStyle(c[0] === channel), pick: () => this.setState({ channel: c[0] }) })),
+      isEmail: channel === 'email', isSms: channel === 'sms',
+      tplSubject: t.subject, tplBody: t[bodyKey], bodyLabel: channel === 'sms' ? 'Text message' : 'Body', bodyRows: channel === 'sms' ? 3 : 12,
+      setSubject: setTpl('subject'), setBody: setTpl(bodyKey),
+      smsCount: smsLen + ' characters in the template. Fields expand when sent; aim for under 160 once filled in.', smsCountStyle: 'font-size: 12px; ' + (smsLen > 130 ? 'color: #9A3A00; font-weight: 600' : 'color: #4A5260'),
+      vars: this.vars.map((v) => ({ name: v.name, desc: v.desc, add: () => { const tp = JSON.parse(JSON.stringify(this.state.tpl)); const cur = tp[issue][bodyKey] || ''; tp[issue][bodyKey] = cur + (cur && !/\s$/.test(cur) ? ' ' : '') + v.name; this.setState({ tpl: tp }); } })),
+      resetTpl: () => { const tp = JSON.parse(JSON.stringify(this.state.tpl)); tp[issue] = JSON.parse(JSON.stringify(this.defaults[issue])); this.setState({ tpl: tp, toast: true, toastText: 'Template restored to the default.' }); },
+      toast: st.toast, toastText: st.toastText, closeToast: () => this.setState({ toast: false }),
+      save: () => this.setState({ toast: true, toastText: 'Notification settings saved and recorded in the audit log (prototype: stored on this page only).' })
+    };
+  }
+}
+</script>
+</body>
+</html>

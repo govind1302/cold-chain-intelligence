@@ -188,7 +188,7 @@ def daily_alerts(m):
     recurring = share[share >= 0.5].index
     for (p, pid), g in d.groupby(["plant_code", "point_id"]):
         if (p, pid) not in recurring or (p, pid) in CYCLED: continue     # a cycled point's daily peak is its loading peak
-        hi, dates, times, buf = g.high_clean.to_numpy(), g.date.to_numpy(), g.high_time.to_numpy(), []
+        hi, dates, times, buf, pending = g.high_clean.to_numpy(), g.date.to_numpy(), g.high_time.to_numpy(), [], []
         for i in range(len(g)):
             if len(buf) >= 10:
                 w = np.array(buf[-28:]); c = np.median(w); s = max(1.4826 * np.median(np.abs(w - c)), 0.5)
@@ -200,8 +200,14 @@ def daily_alerts(m):
                     out.append({"plant_code": p, "point_id": pid, "date": dates[i], "rule": "peak_rising", "level": "Watch",
                                 "peak_value": hi[i], "peak_z": z, "detail": f"daily peak {hi[i]:.1f}F vs normal {c:.1f}F",
                                 "days_to_41F": days_to_41, "status": status(p, pid, dates[i], times[i])})
-                    continue                                   # do not learn from the abnormal peak
-            buf.append(hi[i])
+                    # Do not learn from the abnormal peak, unless abnormal peaks have lasted REBASE_AFTER days in a row:
+                    # then they are the new normal and are learned at once (v3.3 candidate; v3.2 never re-learned, so
+                    # one lasting change kept the normal stuck, e.g. the QFM peak normal at 22.6F through July).
+                    pending.append(hi[i])
+                    if len(pending) >= cfg.REBASE_AFTER:
+                        buf.extend(pending); pending = []
+                    continue
+            buf.append(hi[i]); pending = []
     # Recurring peak trending up: a slow return of the same nightly spike (E04 type). Theil-Sen slope over
     # the last 14 days of daily peaks >= 0.5F/day and the peak above its April-May 95th percentile.
     p95 = train.groupby(["plant_code", "point_id"]).high_clean.quantile(0.95)

@@ -31,6 +31,18 @@ def build():
         add(f"false_alerts_per_week_{r.plant}", r.per_week, f"{r.false_alerts_jul_sep} alerts Jul-Sep")
         add(f"false_alerts_june_real_{r.plant}", int(r.false_alerts_june_real))
     add("false_alerts_june_real_total", int(fa.false_alerts_june_real.sum()))
+    ss, sf = cfg.OUT / "score_strict_should_alert.csv", cfg.OUT / "score_strict_false_alerts.csv"
+    if ss.exists() and sf.exists():   # v3.3 candidate: strict scoring next to the standard score (score.py STRICT_POINTS)
+        ss, sf = pd.read_csv(ss), pd.read_csv(sf)
+        add("strict_events_caught", f"{int(ss.caught.sum())}/{len(ss)}", "only notifying alerts; whole-plant events need the event's sensor")
+        add("strict_targets_met", f"{int(ss.target_met.sum())}/{len(ss)}")
+        for r in ss.itertuples():
+            add(f"strict_{r.event}_first_alert", r.first_alert if r.caught else "missed",
+                f"days after start {r.days_after_start:g}; level {r.highest_level}" if r.caught else r.target)
+        for r in sf.itertuples():
+            add(f"strict_false_alerts_per_week_{r.plant}", r.per_week, f"{r.false_alerts_jul_sep} alerts Jul-Sep")
+            add(f"strict_false_alerts_june_real_{r.plant}", int(r.false_alerts_june_real))
+        add("strict_false_alerts_june_real_total", int(sf.false_alerts_june_real.sum()))
     if "ops_exceptions_per_week" in fa:   # operations exceptions and all alerts, reported apart from false alerts
         for r in fa.itertuples():
             add(f"ops_exceptions_per_week_{r.plant}", r.ops_exceptions_per_week, f"{r.ops_exceptions_jul_sep} grouped receipt/dock alerts Jul-Sep")

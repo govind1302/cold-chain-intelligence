@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alerts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5F7}
+@media (min-width: 761px){nav.side-nav{position:sticky;top:0;align-self:flex-start;height:100vh;overflow-y:auto}}
+a{color:#1E4FBF}a:hover{color:#163B8F}
+button,select,input,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 1300px; display: flex; flex-wrap: wrap; background: #F4F5F7; color: #141820; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+
+<nav aria-label="Main" class="side-nav" style="flex: 1 1 200px; max-width: 100%; box-sizing: border-box; padding: 20px 12px; background: #141820; color: #E4E7EC; display: flex; flex-direction: column; gap: 4px">
+<div style="padding: 4px 10px 18px; font-size: 16px; font-weight: 700; color: #FFFFFF">Cold Chain Monitor</div>
+<a href="Dashboard.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Overview</a>
+<a href="Alerts.dc.html" aria-current="page" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 8px; background: #2A303A; color: #FFFFFF; font-weight: 600; text-decoration: none"><span>Alerts</span><sc-if value="{{hasActive}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 700; background: #B42318; color: #FFFFFF; padding: 1px 7px; border-radius: 9px">{{activeCount}}</span></sc-if></a>
+<a href="DataHealth.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Data health</a>
+<div style="padding: 18px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.8px; color: #8E96A3">SETTINGS</div>
+<a href="AlertRules.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Alert rules</a>
+<a href="Maintenance.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Maintenance windows</a>
+<a href="Notifications.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Notifications</a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 16px">
+
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700">Alerts</h1>
+<span style="color: #4A5260">As of {{dateLong}}. {{latestNote}}</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<button type="button" onClick="{{prevDay}}" disabled="{{atFirst}}" aria-label="Previous day" style="{{prevStyle}}">‹</button>
+<label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Day</span><input type="date" value="{{date}}" min="{{minDate}}" max="{{maxDate}}" onChange="{{pickDate}}" style="height: 40px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 8px; font-size: 14px; background: #FFFFFF"></label>
+<button type="button" onClick="{{nextDay}}" disabled="{{atLatest}}" aria-label="Next day" style="{{nextStyle}}">›</button>
+<button type="button" onClick="{{goLatest}}" disabled="{{atLatest}}" style="{{latestStyle}}">Latest</button>
+</div>
+</header>
+
+<sc-if value="{{loading}}" hint-placeholder-val="{{false}}"><div style="padding: 40px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7; color: #4A5260">Loading alerts…</div></sc-if>
+<sc-if value="{{error}}" hint-placeholder-val="{{false}}"><div style="padding: 20px; border-radius: 12px; background: #FDECEA; color: #8A1C12">The data feed could not be loaded. {{errorText}}</div></sc-if>
+
+<sc-if value="{{ready}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<div style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #E4E7EC">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<sc-for list="{{prioChips}}" as="c" hint-placeholder-count="6"><button type="button" aria-pressed="{{c.on}}" onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+<label style="display: flex; align-items: center; gap: 6px; color: #4A5260">Plant
+<select value="{{plant}}" onChange="{{pickPlant}}" style="height: 36px; padding: 0 8px; border: 1px solid #C9CED6; border-radius: 8px; background: #FFFFFF; font-size: 14px; color: #141820"><option value="all">All</option><option value="A">Plant A</option><option value="B">Plant B</option><option value="C">Plant C</option></select>
+</label>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+
+<section aria-label="Alert list" style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 8px; max-height: 1100px; overflow-y: auto; padding-right: 4px">
+<div style="font-size: 13px; color: #4A5260">{{listNote}}</div>
+<sc-if value="{{empty}}" hint-placeholder-val="{{false}}"><div style="padding: 24px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7; color: #4A5260">No alerts match. If plants are quiet, check Data health to confirm the data actually arrived.</div></sc-if>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<button type="button" onClick="{{r.pick}}" aria-pressed="{{r.selected}}" style="{{r.style}}">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%">
+<span style="{{r.badgeStyle}}">{{r.badge}}</span>
+<span style="font-size: 12px; color: #4A5260">{{r.when}}</span>
+</div>
+<div style="font-size: 15px; font-weight: 600; text-align: left">{{r.title}}</div>
+<div style="font-size: 13px; color: #4A5260; text-align: left">{{r.where}}</div>
+<div style="{{r.stateStyle}}">{{r.state}}</div>
+</button>
+</sc-for>
+</section>
+
+<section aria-label="Alert detail" style="flex: 2 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7">
+<sc-if value="{{noSel}}" hint-placeholder-val="{{false}}"><div style="color: #4A5260">Pick an alert to see what happened and what to check.</div></sc-if>
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><span style="{{sel.badgeStyle}}">{{sel.badge}}</span><span style="{{sel.stateStyle}}">{{sel.state}}</span><span style="font-size: 12px; color: #4A5260">{{sel.id}} · {{sel.source}}</span></div>
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">{{sel.title}}</h2>
+<div style="color: #4A5260">{{sel.where}} · {{sel.span}}</div>
+</div>
+<sc-if value="{{sel.wash}}" hint-placeholder-val="{{false}}"><div style="padding: 10px 12px; border-radius: 10px; background: #EEF0F3; color: #141820">The model explained this alert by a scheduled washdown, so it was not sent. Open question for the team: the model card says food-safety alerts are never explained away, but the code does it for washdown rooms. See <a href="Maintenance.dc.html">Maintenance windows</a>.</div></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-if value="{{sel.canAck}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{ack}}" style="height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: #141820; color: #FFFFFF; font-size: 14px; font-weight: 600; cursor: pointer">Acknowledge</button></sc-if>
+<sc-if value="{{sel.canResolve}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{resolve}}" style="height: 40px; padding: 0 14px; border: 1px solid #C9CED6; border-radius: 8px; background: #FFFFFF; font-size: 14px; cursor: pointer">Mark resolved</button></sc-if>
+<button type="button" onClick="{{toggleNote}}" style="height: 40px; padding: 0 14px; border: 1px solid #C9CED6; border-radius: 8px; background: #FFFFFF; font-size: 14px; cursor: pointer">Add note</button>
+</div>
+<sc-if value="{{noteOpen}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600">Note</span><textarea value="{{draft}}" onChange="{{setDraft}}" rows="2" style="padding: 10px; border: 1px solid #C9CED6; border-radius: 8px; font-size: 14px"></textarea></label>
+<button type="button" onClick="{{saveNote}}" style="align-self: flex-start; height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #141820; color: #FFFFFF; font-weight: 600; cursor: pointer">Save note</button>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 4px"><h3 style="margin: 0; font-size: 13px; font-weight: 600; color: #4A5260; letter-spacing: 0.5px">WHAT HAPPENED</h3><p style="margin: 0">{{sel.what}}</p></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 13px; font-weight: 600; color: #4A5260; letter-spacing: 0.5px">WHAT TO CHECK</h3>
+<ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px"><sc-for list="{{sel.checks}}" as="k" hint-placeholder-count="3"><li>{{k}}</li></sc-for></ol></div>
+
+<sc-if value="{{sel.hasChart}}" hint-placeholder-val="{{true}}">
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 6px">
+<figcaption style="font-size: 13px; font-weight: 600; color: #4A5260; letter-spacing: 0.5px">EVIDENCE · {{sel.chartTitle}}</figcaption>
+<svg viewBox="0 0 640 220" width="100%" height="220" preserveAspectRatio="none" role="img" aria-label="{{sel.chartAria}}">
+<rect x="{{sel.winX}}" y="10" width="{{sel.winW}}" height="180" fill="#FFF4E5"></rect>
+<line x1="44" y1="190" x2="630" y2="190" stroke="#C9CED6"></line>
+<line x1="44" y1="10" x2="630" y2="10" stroke="#EEF0F3"></line>
+<line x1="44" y1="100" x2="630" y2="100" stroke="#EEF0F3"></line>
+<sc-if value="{{sel.hasLimit}}" hint-placeholder-val="{{false}}"><line x1="44" y1="{{sel.limitY}}" x2="630" y2="{{sel.limitY}}" stroke="#B42318" stroke-dasharray="5 4"></line><text x="628" y="{{sel.limitTextY}}" font-size="11" fill="#8A1C12" text-anchor="end">41°F limit</text></sc-if>
+<sc-for list="{{sel.segs}}" as="s" hint-placeholder-count="1"><polyline fill="none" stroke="#1E4FBF" stroke-width="2" stroke-linejoin="round" points="{{s}}"></polyline></sc-for>
+<text x="38" y="14" font-size="11" fill="#4A5260" text-anchor="end">{{sel.top}}</text>
+<text x="38" y="104" font-size="11" fill="#4A5260" text-anchor="end">{{sel.mid}}</text>
+<text x="38" y="194" font-size="11" fill="#4A5260" text-anchor="end">{{sel.bot}}</text>
+<sc-for list="{{sel.ticks}}" as="t" hint-placeholder-count="4"><text x="{{t.x}}" y="210" font-size="11" fill="#4A5260">{{t.label}}</text></sc-for>
+</svg>
+<div style="font-size: 12px; color: #4A5260">Shaded = alert window. Gaps = no valid reading (never filled).</div>
+</figure>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 13px; font-weight: 600; color: #4A5260; letter-spacing: 0.5px">RELATED RECORDS</h3>
+<sc-for list="{{sel.related}}" as="x" hint-placeholder-count="2"><div style="display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid #EEF0F3"><span style="flex: 0 0 120px; color: #4A5260; font-size: 13px">{{x.when}}</span><span><strong>{{x.kind}}</strong> {{x.text}}</span></div></sc-for>
+<sc-if value="{{sel.noRelated}}" hint-placeholder-val="{{false}}"><div style="color: #4A5260">No work orders or notable shift-log entries at this plant from 5 days before to 3 days after.</div></sc-if>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 13px; font-weight: 600; color: #4A5260; letter-spacing: 0.5px">WHO GETS TOLD</h3><div>{{sel.route}}</div></div>
+
+<div style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 13px; font-weight: 600; color: #4A5260; letter-spacing: 0.5px">TIMELINE</h3>
+<sc-for list="{{sel.timeline}}" as="e" hint-placeholder-count="2"><div style="display: flex; gap: 10px"><span style="flex: 0 0 120px; color: #4A5260; font-size: 13px">{{e.when}}</span><span>{{e.text}}</span></div></sc-for>
+</div>
+</div>
+</sc-if>
+</section>
+</div>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { feed: null, err: '', date: '', tab: 'active', prio: 'all', plant: 'all', sel: null, acts: {}, noteOpen: false, draft: '' };
+    this.rank = { Critical: 0, Attention: 1, Watch: 2, 'Data issue': 3 };
+    this.badge = {
+      Critical: 'background: #B42318; color: #FFFFFF; border: 1.5px solid #B42318',
+      Attention: 'background: #FFFFFF; color: #9A3A00; border: 1.5px solid #C2410C',
+      Watch: 'background: #FFF7D6; color: #7A5300; border: 1.5px solid #FFF7D6',
+      'Data issue': 'background: #FFFFFF; color: #5B34B5; border: 1.5px dashed #5B34B5'
+    };
+    this.route = {
+      Critical: 'SMS and phone call to the plant on-call, repeated until acknowledged; plant manager after 15 min (TBC).',
+      Attention: 'SMS, Slack or Teams and email to the plant on-call, today, this shift; plant manager after 60 min (TBC).',
+      Watch: 'Daily digest email to the plant lead. No push.',
+      'Data issue': 'Daily digest and the Data health page. No push.'
+    };
+  }
+  componentDidMount() {
+    fetch('/_blob/89aeb442561102f8f67a91724355cad9').then((r) => r.json())
+      .then((f) => this.setState({ feed: f, date: f.dates[f.dates.length - 1] }))
+      .catch((e) => this.setState({ err: String(e) }));
+  }
+  fmt(ts, withTime) {
+    const d = new Date(ts.replace(' ', 'T'));
+    const s = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    if (!withTime) return s;
+    let h = d.getHours(); const ap = h >= 12 ? 'p.m.' : 'a.m.'; h = h % 12 || 12;
+    return s + ', ' + h + (d.getMinutes() ? ':' + String(d.getMinutes()).padStart(2, '0') : '') + ' ' + ap;
+  }
+  statusOf(a, date) {
+    const act = this.state.acts[a.id] || {};
+    if (act.resolved) return 'resolved';
+    if (a.end.slice(0, 10) < date) return 'resolved';
+    if (!a.notify && a.family !== 'data') return a.status === 'standing item' ? 'standing' : 'explained';
+    return act.ack ? 'acked' : 'open';
+  }
+  texts(a) {
+    // Plain words for each of the model's rules (02_modeling/system). The model's own "what to check" wins when it has one.
+    const pts = a.points.join(', ');
+    const span = a.start.slice(0, 10) === a.end.slice(0, 10) ? 'on ' + this.fmt(a.start) : 'between ' + this.fmt(a.start) + ' and ' + this.fmt(a.end);
+    const days = a.n > 1 ? ' It was listed on ' + a.n + ' days.' : '';
+    const T = {
+      food_safety: [pts + ' went above the 41°F food-safety limit for 2 or more hours in a row, ' + span + ' (' + a.detail + ').' + days,
+        ['Probe product in the room and record the temperature.', 'Check doors, strip curtains and dock activity near the room.', 'Check the evaporator for ice and a defrost that ran long.']],
+      sudden: [pts + ' stayed far outside its expected range for the hour (more than 3.5 spreads and a practical amount), ' + span + '. ' + a.detail + '.' + days,
+        ['Compare with the rooms around it: one sensor or the whole area?', 'Check doors, defrost and the evaporator for this room.', 'If the reading looks impossible, check the sensor.']],
+      receiver: ['The receiver level dropped to 1% or less for 2+ hours during production, ' + span + ' (' + a.detail + '). Coolers fed by this receiver warm until liquid returns.',
+        ['Look at the receiver sight glass.', 'Check discharge pressure at the panel.', 'Walk the ready-to-eat coolers and tell production if any pass 41°F.']],
+      comp_trip: ['A running compressor stopped and no other machine picked up the load, ' + span + ' (' + a.detail + ').',
+        ['Check the compressor panel for the trip reason.', 'Restart per the site procedure and confirm the load returns.', 'Watch the coolers and freezers until they recover.']],
+      plant_event: [a.points.length + ' sensors moved outside their expected range in the same hours, for 2+ hours: ' + pts + '. ' + a.detail + '.',
+        ['Look for a shared cause: a compressor change, a defrost, a door left open, a power blip.', 'Compare with the shift log for those hours.']],
+      peak_rising: [pts + ': its recurring daily peak (same time most days) was far above its recent normal. ' + a.detail + '.',
+        ['Check what runs at that time: defrost, a door, a production step.', 'Compare tonight\'s peak with last week.']],
+      peak_trend: [pts + ': its recurring nightly peak has been rising for 14 days. ' + a.detail + '.',
+        ['Check defrost timing and termination on the evaporator.', 'Look for coil icing or a failing fan before it reaches 41°F.']],
+      drift: [pts + ' is slowly moving away from its April–May normal (EWMA of the daily level), ' + span + '. ' + a.detail + '. No single reading crossed a limit.',
+        ['Check defrost, coil and fans for this room or vessel.', 'Look at the trend over the past weeks in the Overview history.']],
+      comp_health: [a.detail + '.', ['Compare with the oil sample and the handheld field rounds.', 'Plan an inspection at the next lag week.']],
+      setpoint_offset: [a.detail + '.', ['Check the room\'s thermostat and evaporator.', 'Confirm the setpoint is the one intended.']]
+    };
+    const flagTxt = { sensor_disconnected: 1, stuck_value: 1, implausible_value: 1, export_truncated_zero_fill: 1 };
+    let t = T[a.rule];
+    if (!t && flagTxt[a.rule]) t = [a.title + ': ' + pts + '. ' + a.detail + ', ' + span + '. The values are blanked in the data, so this point cannot raise real alerts until it is fixed.',
+      ['Check the sensor wiring and the controller channel.', 'Open a work order and add the point to known faults.']];
+    if (!t) t = [a.title + '. ' + a.detail + '.', ['Follow the site procedure for this alert.']];
+    const checks = a.check ? a.check.split(/[.;]\s+/).filter((x) => x.trim()).map((x) => x.replace(/\.$/, '') + '.') : t[1];
+    let what = t[0];
+    if (a.status === 'standing item') what += ' The model lists this as a standing item: the same sensor alerted on 5 of its previous 7 days with data, so it is shown here, not sent again.';
+    else if (a.status === 'getting worse') what += ' It is a standing item that clearly got worse, so it was sent again.';
+    else if (a.status && a.status.indexOf('explained') === 0) what += ' The model marked it "' + a.status + '", so it was not sent.';
+    return [what, checks];
+  }
+  chartFor(a) {
+    const f = this.state.feed; const pid = a.pointIds[0]; if (!pid) return null;
+    const pl = f.plants[a.plant]; const pt = pl.points.find((p) => p.id === pid); if (!pt) return null;
+    const i0 = f.dates.indexOf(a.start.slice(0, 10)); if (i0 < 0) return null;
+    const from = Math.max(0, i0 - 1); const ds = f.dates.slice(from, from + 7);
+    const vals = []; ds.forEach((d) => { const day = pl.days[d]; const h = day && day.h[pid]; for (let k = 0; k < 24; k++) vals.push(h ? h[k] : null); });
+    const v = vals.filter((x) => x !== null && x !== undefined); if (!v.length) return null;
+    let lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
+    const lim = pt.group === 'cooler'; if (lim) { lo = Math.min(lo, 38); hi = Math.max(hi, 43); }
+    const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+    const n = vals.length; const X = (i) => 44 + i / (n - 1) * 586; const Y = (x) => 190 - (x - lo) / (hi - lo) * 180;
+    const segs = []; let cur = [];
+    vals.forEach((x, i) => { if (x === null || x === undefined) { if (cur.length) segs.push(cur.join(' ')); cur = []; } else cur.push(X(i).toFixed(1) + ',' + Y(x).toFixed(1)); });
+    if (cur.length) segs.push(cur.join(' '));
+    const sIdx = (ds.indexOf(a.start.slice(0, 10))) * 24 + parseInt(a.start.slice(11, 13), 10);
+    let eIdx = ds.indexOf(a.end.slice(0, 10)); eIdx = eIdx < 0 ? n - 1 : eIdx * 24 + parseInt(a.end.slice(11, 13), 10);
+    const unit = pt.unit === 'degF' ? '°F' : pt.unit === 'pct_level' ? '%' : pt.unit === 'pct_FLA' ? '% FLA' : ' ' + pt.unit;
+    return { segs: segs, winX: X(Math.max(sIdx, 0)).toFixed(1), winW: Math.max(X(Math.min(eIdx + 1, n - 1)) - X(Math.max(sIdx, 0)), 3).toFixed(1),
+      top: hi.toFixed(0) + unit, mid: ((hi + lo) / 2).toFixed(0), bot: lo.toFixed(0) + unit, hasLimit: lim, limitY: Y(41).toFixed(1), limitTextY: (Y(41) - 4).toFixed(1),
+      ticks: ds.map((d, i) => ({ x: X(i * 24).toFixed(1), label: this.fmt(d + ' 00:00') })), title: pt.label + ', hourly, ' + this.fmt(ds[0] + ' 00:00') + ' to ' + this.fmt(ds[ds.length - 1] + ' 00:00'),
+      aria: pt.label + ' hourly readings around the alert' };
+  }
+  related(a) {
+    const f = this.state.feed; const t0 = new Date(a.start.slice(0, 10)); const t1 = new Date(a.end.slice(0, 10));
+    const near = (d) => { const t = new Date(d.slice(0, 10)); return t >= new Date(t0 - 5 * 864e5) && t <= new Date(+t1 + 3 * 864e5); };
+    const wo = f.workOrders.filter((w) => w.plant === a.plant && near(w.opened)).map((w) => ({ when: this.fmt(w.opened + ' 00:00'), kind: w.wo, text: w.desc + (w.notes ? ' — ' + w.notes : ''), t: w.opened }));
+    const sl = f.shiftLog.filter((s) => s.plant === a.plant && near(s.ts)).map((s) => ({ when: this.fmt(s.ts, true), kind: s.role + ':', text: s.entry, t: s.ts }));
+    return wo.concat(sl).sort((x, y) => (x.t < y.t ? -1 : 1)).slice(0, 8);
+  }
+  renderVals() {
+    const st = this.state; const f = st.feed;
+    const atLatest = !f || st.date === f.dates[f.dates.length - 1], atFirst = !f || st.date === f.dates[0];
+    const navBtn = (off, extra) => 'height: 40px; border-radius: 8px; ' + extra + (off ? 'border: 1px solid #E4E7EC; background: #F4F5F7; color: #A0A6B1; cursor: not-allowed' : 'border: 1px solid #C9CED6; background: #FFFFFF; color: #141820; cursor: pointer');
+    const base = { atLatest: atLatest, atFirst: atFirst,
+      prevStyle: navBtn(atFirst, 'width: 40px; font-size: 18px; '), nextStyle: navBtn(atLatest, 'width: 40px; font-size: 18px; '), latestStyle: navBtn(atLatest, 'padding: 0 14px; font-size: 14px; font-weight: 600; '),
+      loading: !f && !st.err, error: !!st.err, errorText: st.err, ready: !!f, date: st.date, plant: st.plant, noteOpen: st.noteOpen, draft: st.draft };
+    if (!f) return Object.assign(base, { tabs: [], prioChips: [], rows: [], sel: { checks: [], segs: [], ticks: [], related: [], timeline: [] }, hasSel: false, noSel: false, activeCount: 0, hasActive: false, dateLong: '…' });
+    const date = st.date; const latest = f.dates[f.dates.length - 1];
+    const visible = f.alerts.filter((a) => a.start.slice(0, 10) <= date);
+    const activeAll = visible.filter((a) => this.statusOf(a, date) !== 'resolved');
+    let list = visible.filter((a) => {
+      const s = this.statusOf(a, date);
+      if (st.tab === 'active' && s === 'resolved') return false;
+      if (st.tab === 'resolved' && s !== 'resolved') return false;
+      if (st.prio !== 'all' && a.priority !== st.prio) return false;
+      if (st.plant !== 'all' && a.plant !== st.plant) return false;
+      return true;
+    }).sort((x, y) => (this.rank[x.priority] - this.rank[y.priority]) || (x.start < y.start ? 1 : -1));
+    const chip = 'display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; ';
+    const stateText = { open: 'Open · not acknowledged', acked: 'Acknowledged', resolved: 'Resolved', standing: 'Standing item · listed, not sent', explained: 'Explained · not sent' };
+    const stateStyle = { open: 'font-size: 13px; font-weight: 600; color: #8A1C12; text-align: left', acked: 'font-size: 13px; font-weight: 600; color: #0B6B3A; text-align: left', resolved: 'font-size: 13px; color: #4A5260; text-align: left', standing: 'font-size: 13px; color: #4A5260; text-align: left', explained: 'font-size: 13px; color: #4A5260; text-align: left' };
+    const selId = st.sel && list.find((a) => a.id === st.sel) ? st.sel : (list[0] ? list[0].id : null);
+    const rows = list.map((a) => {
+      const s = this.statusOf(a, date); const on = a.id === selId;
+      return { title: a.title, badge: a.priority.toUpperCase(), badgeStyle: chip + this.badge[a.priority], selected: on,
+        when: a.start.slice(0, 10) === a.end.slice(0, 10) ? this.fmt(a.start, true) : this.fmt(a.start) + ' – ' + this.fmt(a.end),
+        where: f.plants[a.plant].name + ' · ' + a.points.slice(0, 3).join(', ') + (a.points.length > 3 ? ' +' + (a.points.length - 3) : ''),
+        state: stateText[s] + (a.n > 1 ? ' · ' + a.n + ' days' : ''), stateStyle: stateStyle[s],
+        style: 'display: flex; flex-direction: column; gap: 4px; align-items: stretch; width: 100%; padding: 12px 14px; border-radius: 12px; background: #FFFFFF; cursor: pointer; font-family: inherit; color: #141820; ' + (on ? 'border: 2px solid #1E4FBF' : 'border: 1px solid #DDE1E7'),
+        pick: () => this.setState({ sel: a.id, noteOpen: false }) };
+    });
+    let sel = { checks: [], segs: [], ticks: [], related: [], timeline: [] };
+    const a = f.alerts.find((x) => x.id === selId);
+    if (a) {
+      const s = this.statusOf(a, date); const tx = this.texts(a); const ch = this.chartFor(a); const rel = this.related(a);
+      const act = st.acts[a.id] || {};
+      const timeline = [{ when: this.fmt(a.start, true), text: 'Alert opened by ' + a.source }];
+      if (a.end.slice(0, 10) < date) timeline.push({ when: this.fmt(a.end, true), text: 'Condition cleared' });
+      (act.notes || []).forEach((n) => timeline.push({ when: 'You', text: 'Note: ' + n }));
+      if (act.ack) timeline.push({ when: 'You', text: 'Acknowledged' });
+      if (act.resolved) timeline.push({ when: 'You', text: 'Marked resolved' });
+      const sh = parseInt(a.start.slice(11, 13), 10), eh = parseInt(a.end.slice(11, 13), 10);
+      sel = Object.assign({ id: a.id, source: a.source, title: a.title, badge: a.priority.toUpperCase(), badgeStyle: chip + this.badge[a.priority],
+        state: stateText[s], stateStyle: stateStyle[s].replace('text-align: left', ''), where: f.plants[a.plant].name + ' · ' + a.points.join(', '),
+        span: a.start.slice(0, 10) === a.end.slice(0, 10) ? this.fmt(a.start, true) + ' to ' + this.fmt(a.end, true).split(', ')[1] : this.fmt(a.start) + ' to ' + this.fmt(a.end) + (a.n > 1 ? ' · ' + a.n + ' separate days' : ''),
+        wash: (a.status || '').indexOf('explained: sanitation') === 0,
+        canAck: s === 'open', canResolve: s === 'open' || s === 'acked', what: tx[0], checks: tx[1], route: a.notify || a.family === 'data' ? this.route[a.priority] : 'Not sent (' + a.status + '). Shown in the app and the daily review.',
+        hasChart: !!ch, related: rel, noRelated: !rel.length, timeline: timeline }, ch ? { segs: ch.segs, winX: ch.winX, winW: ch.winW, top: ch.top, mid: ch.mid, bot: ch.bot, hasLimit: ch.hasLimit, limitY: ch.limitY, limitTextY: ch.limitTextY, ticks: ch.ticks, chartTitle: ch.title, chartAria: ch.aria } : { segs: [], ticks: [], winX: 0, winW: 0, top: '', mid: '', bot: '', hasLimit: false, limitY: 0, limitTextY: 0, chartTitle: '', chartAria: '' });
+    }
+    const setAct = (k, v) => { const acts = Object.assign({}, this.state.acts); acts[selId] = Object.assign({}, acts[selId], { [k]: v }); return acts; };
+    const step = (k) => () => { const i = f.dates.indexOf(this.state.date) + k; if (i >= 0 && i < f.dates.length) this.setState({ date: f.dates[i] }); };
+    const tabBtn = (on) => 'height: 34px; padding: 0 12px; border: 0; border-radius: 7px; font-size: 13px; cursor: pointer; ' + (on ? 'background: #FFFFFF; color: #141820; font-weight: 700' : 'background: transparent; color: #4A5260; font-weight: 500');
+    const nRes = visible.length - activeAll.length;
+    const tabs = [['active', 'Active · ' + activeAll.length], ['resolved', 'Resolved · ' + nRes], ['all', 'All · ' + visible.length]].map((t) => ({ label: t[1], on: st.tab === t[0], style: tabBtn(st.tab === t[0]), pick: () => this.setState({ tab: t[0], sel: null }) }));
+    const prioChips = ['all', 'Critical', 'Attention', 'Watch', 'Data issue'].map((p) => ({ label: p === 'all' ? 'Any level' : p, on: st.prio === p,
+      style: 'height: 34px; padding: 0 12px; border-radius: 17px; font-size: 13px; cursor: pointer; ' + (st.prio === p ? 'background: #141820; color: #FFFFFF; border: 1px solid #141820; font-weight: 600' : 'background: #FFFFFF; color: #141820; border: 1px solid #C9CED6'),
+      pick: () => this.setState({ prio: p, sel: null }) }));
+    return Object.assign(base, {
+      dateLong: new Date(date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
+      latestNote: date === latest ? 'Latest day in the feed.' : 'Replaying a past day.',
+      minDate: f.dates[0], maxDate: latest, prevDay: step(-1), nextDay: step(1), goLatest: () => this.setState({ date: latest }),
+      pickDate: (e) => { if (f.dates.indexOf(e.target.value) >= 0) this.setState({ date: e.target.value }); },
+      pickPlant: (e) => this.setState({ plant: e.target.value, sel: null }),
+      tabs: tabs, prioChips: prioChips, rows: rows, empty: !rows.length, listNote: rows.length + ' alert' + (rows.length === 1 ? '' : 's') + ', most urgent first',
+      sel: sel, hasSel: !!a, noSel: !a,
+      activeCount: activeAll.filter((x) => x.notify).length, hasActive: activeAll.some((x) => x.notify),
+      ack: () => this.setState({ acts: setAct('ack', true) }),
+      resolve: () => this.setState({ acts: setAct('resolved', true) }),
+      toggleNote: () => this.setState({ noteOpen: !this.state.noteOpen }),
+      setDraft: (e) => this.setState({ draft: e.target.value }),
+      saveNote: () => { const cur = (this.state.acts[selId] || {}).notes || []; if (!this.state.draft.trim()) return; this.setState({ acts: setAct('notes', cur.concat([this.state.draft.trim()])), draft: '', noteOpen: false }); }
+    });
+  }
+}
+</script>
+</body>
+</html>

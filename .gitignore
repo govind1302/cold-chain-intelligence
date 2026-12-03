@@ -23,3 +23,5 @@ data/raw/
 # secrets
 .env
 *.key
+02_modeling/system/outputs/dashboard_feed.json
+03_frontend_design/prototypes/static_site/dist/

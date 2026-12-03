@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overview dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5F7}
+@media (min-width: 761px){nav.side-nav{position:sticky;top:0;align-self:flex-start;height:100vh;overflow-y:auto}}
+a{color:#1E4FBF}a:hover{color:#163B8F}
+button,select,input{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 1500px; display: flex; flex-wrap: wrap; background: #F4F5F7; color: #141820; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+
+<nav aria-label="Main" class="side-nav" style="flex: 1 1 200px; max-width: 100%; box-sizing: border-box; padding: 20px 12px; background: #141820; color: #E4E7EC; display: flex; flex-direction: column; gap: 4px">
+<div style="padding: 4px 10px 18px; font-size: 16px; font-weight: 700; color: #FFFFFF">Cold Chain Monitor</div>
+<a href="Dashboard.dc.html" aria-current="page" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; background: #2A303A; color: #FFFFFF; font-weight: 600; text-decoration: none">Overview</a>
+<a href="Alerts.dc.html" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none"><span>Alerts</span><sc-if value="{{hasActive}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 700; background: #B42318; color: #FFFFFF; padding: 1px 7px; border-radius: 9px">{{activeCount}}</span></sc-if></a>
+<a href="DataHealth.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Data health</a>
+<div style="padding: 18px 10px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.8px; color: #8E96A3">SETTINGS</div>
+<a href="AlertRules.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Alert rules</a>
+<a href="Maintenance.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Maintenance windows</a>
+<a href="Notifications.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: #C9CED6; text-decoration: none">Notifications</a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 20px">
+
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700">Overview</h1>
+<span style="color: #4A5260">How the three plants ran on {{dateLong}}. {{latestNote}}</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<button type="button" onClick="{{prevDay}}" disabled="{{atFirst}}" aria-label="Previous day" style="{{prevStyle}}">‹</button>
+<label style="display: flex; align-items: center; gap: 6px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Day</span>
+<input type="date" value="{{date}}" min="{{minDate}}" max="{{maxDate}}" onChange="{{pickDate}}" style="height: 40px; padding: 0 10px; border: 1px solid #C9CED6; border-radius: 8px; font-size: 14px; background: #FFFFFF">
+</label>
+<button type="button" onClick="{{nextDay}}" disabled="{{atLatest}}" aria-label="Next day" style="{{nextStyle}}">›</button>
+<button type="button" onClick="{{goLatest}}" disabled="{{atLatest}}" style="{{latestStyle}}">Latest</button>
+</div>
+</header>
+
+<sc-if value="{{simDay}}" hint-placeholder-val="{{false}}">
+<div role="note" style="display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 10px 14px; border-radius: 10px; background: #FFF7D6; color: #5C3F00; font-size: 13px">
+<strong>Simulated day.</strong><span>Only the June sample (8 days at Plants A and B, 6 at Plant C) is real plant data. Other months are simulated, so alert counts and thresholds here are a demo, not validated results.</span>
+</div>
+</sc-if>
+<sc-if value="{{realDay}}" hint-placeholder-val="{{false}}">
+<div role="note" style="display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 10px 14px; border-radius: 10px; background: #E6F4EA; color: #0B5530; font-size: 13px">
+<strong>Real plant data.</strong><span>This day is part of the June sample from the client's controllers.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{loading}}" hint-placeholder-val="{{false}}">
+<div style="padding: 40px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7; color: #4A5260">Loading the plant data feed…</div>
+</sc-if>
+<sc-if value="{{error}}" hint-placeholder-val="{{false}}">
+<div style="padding: 20px; border-radius: 12px; background: #FDECEA; color: #8A1C12">The data feed could not be loaded. {{errorText}}</div>
+</sc-if>
+
+<sc-if value="{{ready}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+
+<section aria-label="All plants today" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px">
+<div style="padding: 16px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7"><div style="font-size: 13px; color: #4A5260">Cold-room hours at or below 41°F</div><div style="font-size: 28px; font-weight: 700">{{kpi.compliance}}</div><div style="font-size: 13px; color: #4A5260">{{kpi.complianceNote}}</div></div>
+<div style="padding: 16px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7"><div style="font-size: 13px; color: #4A5260">Cold rooms that went above 41°F</div><div style="font-size: 28px; font-weight: 700">{{kpi.roomsOver}}</div><div style="font-size: 13px; color: #4A5260">{{kpi.roomsOverNote}}</div></div>
+<div style="padding: 16px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7"><div style="font-size: 13px; color: #4A5260">Electricity, all plants</div><div style="font-size: 28px; font-weight: 700">{{kpi.kwh}}</div><div style="font-size: 13px; color: #4A5260">{{kpi.kwhNote}}</div></div>
+<div style="padding: 16px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7"><div style="font-size: 13px; color: #4A5260">Controller reports received</div><div style="font-size: 28px; font-weight: 700">{{kpi.reports}}</div><div style="font-size: 13px; color: #4A5260">{{kpi.reportsNote}}</div></div>
+<a href="Alerts.dc.html" style="padding: 16px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7; color: #141820; text-decoration: none"><div style="font-size: 13px; color: #4A5260">Active alerts</div><div style="font-size: 28px; font-weight: 700">{{activeCount}}</div><div style="font-size: 13px; color: #1E4FBF; font-weight: 600">Open the alert inbox →</div></a>
+</section>
+
+<section aria-label="Plants" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px">
+<sc-for list="{{plantCards}}" as="p" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<strong style="font-size: 18px">{{p.name}}</strong>
+<span style="{{p.chipStyle}}">{{p.chip}}</span>
+</div>
+<sc-if value="{{p.hasData}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #4A5260">Cold rooms</span><span style="text-align: right">{{p.cold}}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #4A5260">Freezers</span><span style="text-align: right">{{p.freezer}}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #4A5260">Engine room</span><span style="text-align: right">{{p.engine}}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #4A5260">Electricity</span><span style="text-align: right">{{p.energy}}</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span style="color: #4A5260">Data</span><span style="{{p.dataStyle}}">{{p.data}}</span></div>
+</div>
+</sc-if>
+<sc-if value="{{p.noData}}" hint-placeholder-val="{{false}}"><div style="color: #5B34B5; font-weight: 600">No controller export for this day. Silence here is not the same as healthy.</div></sc-if>
+<div style="display: flex; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid #EEF0F3; font-size: 13px"><a href="#grid" onClick="{{p.pick}}" style="font-weight: 600">Show in hour-by-hour grid</a><a href="Alerts.dc.html" style="color: #4A5260">{{p.alerts}}</a></div>
+</div>
+</sc-for>
+</section>
+
+<section id="grid" style="display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 24px">
+<div style="min-width: 0; min-height: 58px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">{{gridTitle}}</h2>
+<div style="font-size: 13px; color: #4A5260; max-width: 760px">{{gridSub}}</div>
+</div>
+<div style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #E4E7EC; justify-self: end; white-space: nowrap">
+<sc-for list="{{plantTabs}}" as="t" hint-placeholder-count="3"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+</div>
+</div>
+<div role="tablist" aria-label="Equipment group" style="display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 4px; border-bottom: 1px solid #EEF0F3">
+<sc-for list="{{catTabs}}" as="t" hint-placeholder-count="5"><button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}<span style="{{t.countStyle}}">{{t.count}}</span></button></sc-for>
+</div>
+<div style="overflow-x: auto">
+<table onMouseLeave="{{clearHover}}" style="border-collapse: separate; border-spacing: 2px; min-width: 860px; width: 100%">
+<thead>
+<tr><th style="text-align: left; font-size: 12px; color: #4A5260; font-weight: 600; padding: 0 8px 0 0; width: 200px">{{rowHead}}</th>
+<sc-for list="{{hourHeads}}" as="hh" hint-placeholder-count="24"><th style="{{hh.style}}">{{hh.label}}</th></sc-for>
+<th style="text-align: left; font-size: 12px; color: #4A5260; font-weight: 600; padding-left: 10px; width: 250px">Alert for the day</th></tr>
+<tr><td></td><sc-for list="{{hourHeads}}" as="hh" hint-placeholder-count="24"><td style="font-size: 10px; font-weight: 700; color: #4A5260; text-align: center">{{hh.wash}}</td></sc-for><td></td></tr>
+</thead>
+<tbody>
+<sc-for list="{{heatRows}}" as="r" hint-placeholder-count="8">
+<tr>
+<td style="{{r.labelStyle}}"><span style="display: flex; align-items: center; gap: 8px"><button type="button" aria-label="{{r.plusLabel}}" title="{{r.plusLabel}}" onClick="{{r.openHist}}" style="flex: 0 0 22px; width: 22px; height: 22px; padding: 0; border: 1px solid #C9CED6; border-radius: 6px; background: #FFFFFF; color: #1E4FBF; font-size: 15px; font-weight: 700; line-height: 1; cursor: pointer">+</button><span>{{r.label}}</span></span></td>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="24"><td style="padding: 0"><button type="button" aria-label="{{c.tip}}" onMouseEnter="{{c.hover}}" onFocus="{{c.hover}}" onClick="{{c.hover}}" style="{{c.style}}"></button></td></sc-for>
+<td style="padding-left: 10px; max-width: 250px"><span style="display: flex; align-items: center; gap: 6px; min-width: 0" title="{{r.alertReason}} · {{r.summary}}"><span style="{{r.alertStyle}}">{{r.alertBadge}}</span><span style="font-size: 12px; color: #4A5260; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.alertReason}}</span></span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #4A5260; align-items: center">
+<sc-for list="{{legend}}" as="lg" hint-placeholder-count="6"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="{{lg.style}}"></span>{{lg.label}}</span></sc-for>
+<span>· Press + for a point's history</span>
+</div>
+<sc-if value="{{hv.some}}" hint-placeholder-val="{{false}}">
+<div role="tooltip" style="{{hv.tipStyle}}">
+<div style="font-size: 12px; color: #C9CED6">{{hv.when}}</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><strong style="font-size: 14px">{{hv.room}}</strong><span style="font-size: 20px; font-weight: 700">{{hv.value}}</span></div>
+<div style="font-size: 12px; color: #C9CED6">Expected at this hour: <span style="color: #FFFFFF">{{hv.usual}}</span></div>
+<div style="font-size: 12px; color: #C9CED6">Hour before · after: <span style="color: #FFFFFF">{{hv.around}}</span></div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap; padding-top: 2px"><sc-for list="{{hv.tags}}" as="tg" hint-placeholder-count="1"><span style="{{tg.style}}">{{tg.text}}</span></sc-for></div>
+</div>
+</sc-if>
+</section>
+
+<section aria-labelledby="deepdive" style="display: flex; flex-direction: column; gap: 16px; padding-top: 12px; border-top: 2px solid #DDE1E7">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 id="deepdive" style="margin: 0; font-size: 22px; font-weight: 700">Deep dive</h2>
+<span style="color: #4A5260">{{plantName}} over the 90 days ending {{dateShort}}. Change the plant with the Plant A / B / C toggle above.</span>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(560px, 100%), 1fr)); gap: 16px">
+<sc-for list="{{charts}}" as="c" hint-placeholder-count="3">
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7">
+<figcaption style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 16px">{{c.title}}</strong><span style="font-size: 13px; color: #4A5260">{{c.sub}}</span></figcaption>
+<sc-if value="{{c.has}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px">
+<sc-for list="{{c.legend}}" as="l" hint-placeholder-count="3"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="{{l.swatch}}"></span>{{l.name}}</span></sc-for>
+</div>
+<div style="display: flex; gap: 6px; align-items: stretch">
+<div style="flex: 0 0 18px; display: flex; align-items: center; justify-content: center"><span style="writing-mode: vertical-rl; transform: rotate(180deg); font-size: 12px; color: #4A5260; white-space: nowrap">{{c.yTitle}}</span></div>
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<div onMouseLeave="{{c.leave}}" style="position: relative; width: 100%; aspect-ratio: 640 / 300">
+<svg viewBox="0 0 640 300" preserveAspectRatio="none" role="img" aria-label="{{c.aria}}" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible">
+<sc-for list="{{c.shades}}" as="sh" hint-placeholder-count="0"><rect x="{{sh.x}}" y="20" width="{{sh.w}}" height="240" fill="#EEF0F3"></rect></sc-for>
+<sc-for list="{{c.yTicks}}" as="t" hint-placeholder-count="4"><line x1="64" y1="{{t.y}}" x2="616" y2="{{t.y}}" stroke="#EEF0F3" vector-effect="non-scaling-stroke"></line></sc-for>
+<sc-for list="{{c.refs}}" as="r" hint-placeholder-count="0"><line x1="64" y1="{{r.y}}" x2="616" y2="{{r.y}}" stroke="{{r.color}}" stroke-width="1.5" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"></line></sc-for>
+<line x1="64" y1="260" x2="616" y2="260" stroke="#8E96A3" vector-effect="non-scaling-stroke"></line>
+<line x1="64" y1="20" x2="64" y2="260" stroke="#8E96A3" vector-effect="non-scaling-stroke"></line>
+<sc-for list="{{c.xTicks}}" as="t" hint-placeholder-count="6"><line x1="{{t.x}}" y1="260" x2="{{t.x}}" y2="266" stroke="#8E96A3" vector-effect="non-scaling-stroke"></line></sc-for>
+<sc-for list="{{c.bands}}" as="bd" hint-placeholder-count="0"><polygon points="{{bd}}" fill="{{c.bandColor}}"></polygon></sc-for>
+<sc-for list="{{c.series}}" as="sr" hint-placeholder-count="3"><sc-for list="{{sr.segs}}" as="sg" hint-placeholder-count="1"><polyline fill="none" stroke="{{sr.color}}" stroke-width="{{sr.width}}" stroke-dasharray="{{sr.dash}}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="{{sg}}"></polyline></sc-for></sc-for>
+</svg>
+<sc-for list="{{c.yTicks}}" as="t" hint-placeholder-count="4"><span style="{{t.style}}">{{t.label}}</span></sc-for>
+<sc-for list="{{c.xTicks}}" as="t" hint-placeholder-count="6"><span style="{{t.style}}">{{t.label}}</span></sc-for>
+<sc-for list="{{c.refs}}" as="r" hint-placeholder-count="0"><span style="{{r.style}}">{{r.label}}</span></sc-for>
+<sc-if value="{{c.hovering}}" hint-placeholder-val="{{false}}">
+<div style="{{c.guideStyle}}"></div>
+<sc-for list="{{c.dots}}" as="d" hint-placeholder-count="0"><span style="{{d.style}}"></span></sc-for>
+<div role="tooltip" style="{{c.tipStyle}}">
+<div style="font-size: 12px; color: #C9CED6">{{c.tipDate}}</div>
+<sc-for list="{{c.tipRows}}" as="tr" hint-placeholder-count="2"><div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 13px"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="{{tr.swatch}}"></span>{{tr.name}}</span><strong>{{tr.value}}</strong></div></sc-for>
+</div>
+</sc-if>
+<sc-for list="{{c.cols}}" as="col" hint-placeholder-count="0"><div aria-hidden="true" onMouseEnter="{{col.hover}}" style="{{col.style}}"></div></sc-for>
+</div>
+<div style="text-align: center; font-size: 12px; color: #4A5260">{{c.xTitle}}</div>
+</div>
+</div>
+<div style="font-size: 13px; color: #4A5260">{{c.note}}</div>
+</div>
+</sc-if>
+<sc-if value="{{c.none}}" hint-placeholder-val="{{false}}"><div style="color: #4A5260">{{c.noneText}}</div></sc-if>
+</figure>
+</sc-for>
+<section style="display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7">
+<div style="display: flex; flex-direction: column; gap: 2px"><h3 style="margin: 0; font-size: 16px; font-weight: 700">{{detTitle}}</h3><span style="font-size: 13px; color: #4A5260">Dates come from the calibration status file of Sep 30. Status counts the days left to the calibration due date from the day shown.</span></div>
+<div style="overflow-x: auto; max-height: 360px; overflow-y: auto">
+<table style="width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13px">
+<thead><tr style="text-align: left; color: #4A5260; font-size: 12px"><th style="padding: 6px; font-weight: 600">Detector</th><th style="padding: 6px; font-weight: 600">Location</th><th style="padding: 6px; font-weight: 600">Calibration due</th><th style="padding: 6px; font-weight: 600">Last bump test</th><th style="padding: 6px; font-weight: 600">Status</th></tr></thead>
+<tbody><sc-for list="{{detRows}}" as="r" hint-placeholder-count="6"><tr style="border-top: 1px solid #EEF0F3"><td style="padding: 7px 6px; font-weight: 600; white-space: nowrap">{{r.id}}</td><td style="padding: 7px 6px">{{r.loc}}</td><td style="padding: 7px 6px; white-space: nowrap">{{r.due}}</td><td style="padding: 7px 6px; white-space: nowrap">{{r.bump}}</td><td style="padding: 7px 6px"><span style="{{r.style}}">{{r.status}}</span></td></tr></sc-for></tbody>
+</table>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7">
+<div style="display: flex; flex-direction: column; gap: 2px"><h3 style="margin: 0; font-size: 16px; font-weight: 700">{{roundsTitle}}</h3><span style="font-size: 13px; color: #4A5260">Twice-daily handheld thermometer readings compared with the controller sensor in the same hour, over the {{rangeDays}} days shown.</span></div>
+<sc-if value="{{noRounds}}" hint-placeholder-val="{{false}}"><div style="color: #4A5260">No handheld readings to compare in this range.</div></sc-if>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13px">
+<thead><tr style="text-align: left; color: #4A5260; font-size: 12px"><th style="padding: 6px; font-weight: 600">Point</th><th style="padding: 6px; font-weight: 600">Checks</th><th style="padding: 6px; font-weight: 600">Average gap (handheld − sensor)</th><th style="padding: 6px; font-weight: 600">Biggest gap</th><th style="padding: 6px; font-weight: 600">Verdict</th></tr></thead>
+<tbody><sc-for list="{{roundRows}}" as="r" hint-placeholder-count="5"><tr style="border-top: 1px solid #EEF0F3"><td style="padding: 7px 6px; font-weight: 600">{{r.point}}</td><td style="padding: 7px 6px">{{r.n}}</td><td style="padding: 7px 6px">{{r.mean}}</td><td style="padding: 7px 6px">{{r.big}}</td><td style="padding: 7px 6px"><span style="{{r.style}}">{{r.verdict}}</span></td></tr></sc-for></tbody>
+</table>
+</div>
+<div style="font-size: 12px; color: #4A5260">An average gap of 1°F or more suggests the sensor needs checking. A sensor that reads low can hide a warm room.</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7">
+<h3 style="margin: 0; font-size: 16px; font-weight: 700">{{schedTitle}}</h3>
+<sc-for list="{{sched}}" as="s" hint-placeholder-count="2"><div style="display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid #EEF0F3"><span>{{s.what}}</span><span style="color: #4A5260; white-space: nowrap">{{s.when}}</span></div></sc-for>
+<sc-if value="{{noSched}}" hint-placeholder-val="{{false}}"><div style="color: #4A5260">No production or sanitation in the schedule for this day.</div></sc-if>
+<a href="Maintenance.dc.html" style="font-weight: 600">Maintenance windows</a>
+</section>
+</div>
+</section>
+
+<sc-if value="{{hc.open}}" hint-placeholder-val="{{false}}">
+<div style="position: fixed; inset: 0; z-index: 60; background: rgba(20,24,32,0.45); display: flex; align-items: flex-start; justify-content: center; padding: 6vh 16px; box-sizing: border-box; overflow-y: auto">
+<div role="dialog" aria-modal="true" aria-label="{{hc.title}}" style="width: 100%; max-width: 980px; box-sizing: border-box; padding: 22px; border-radius: 14px; background: #FFFFFF; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px rgba(20,24,32,0.35)">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #4A5260">{{hc.kicker}}</span><strong style="font-size: 20px">{{hc.title}}</strong><span style="font-size: 13px; color: #4A5260">{{hc.sub}}</span></div>
+<div style="display: flex; gap: 8px; align-items: center">
+<div style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #E4E7EC"><sc-for list="{{hc.ranges}}" as="t" hint-placeholder-count="2"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for></div>
+<button type="button" onClick="{{hc.close}}" aria-label="Close history" style="width: 40px; height: 40px; border: 1px solid #C9CED6; border-radius: 8px; background: #FFFFFF; font-size: 18px; cursor: pointer">×</button>
+</div>
+</div>
+<sc-if value="{{hc.has}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px"><sc-for list="{{hc.legend}}" as="l" hint-placeholder-count="2"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="{{l.swatch}}"></span>{{l.name}}</span></sc-for></div>
+<div style="display: flex; gap: 6px; align-items: stretch">
+<div style="flex: 0 0 18px; display: flex; align-items: center; justify-content: center"><span style="writing-mode: vertical-rl; transform: rotate(180deg); font-size: 12px; color: #4A5260; white-space: nowrap">{{hc.yTitle}}</span></div>
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<div onMouseLeave="{{hc.leave}}" style="position: relative; width: 100%; aspect-ratio: 640 / 300">
+<svg viewBox="0 0 640 300" preserveAspectRatio="none" role="img" aria-label="{{hc.aria}}" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible">
+<sc-for list="{{hc.shades}}" as="sh" hint-placeholder-count="0"><rect x="{{sh.x}}" y="20" width="{{sh.w}}" height="240" fill="#EEF0F3"></rect></sc-for>
+<sc-for list="{{hc.yTicks}}" as="t" hint-placeholder-count="4"><line x1="64" y1="{{t.y}}" x2="616" y2="{{t.y}}" stroke="#EEF0F3" vector-effect="non-scaling-stroke"></line></sc-for>
+<sc-for list="{{hc.refs}}" as="r" hint-placeholder-count="0"><line x1="64" y1="{{r.y}}" x2="616" y2="{{r.y}}" stroke="{{r.color}}" stroke-width="1.5" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"></line></sc-for>
+<line x1="64" y1="260" x2="616" y2="260" stroke="#8E96A3" vector-effect="non-scaling-stroke"></line>
+<line x1="64" y1="20" x2="64" y2="260" stroke="#8E96A3" vector-effect="non-scaling-stroke"></line>
+<sc-for list="{{hc.xTicks}}" as="t" hint-placeholder-count="6"><line x1="{{t.x}}" y1="260" x2="{{t.x}}" y2="266" stroke="#8E96A3" vector-effect="non-scaling-stroke"></line></sc-for>
+<sc-for list="{{hc.bands}}" as="bd" hint-placeholder-count="0"><polygon points="{{bd}}" fill="{{hc.bandColor}}"></polygon></sc-for>
+<sc-for list="{{hc.series}}" as="sr" hint-placeholder-count="3"><sc-for list="{{sr.segs}}" as="sg" hint-placeholder-count="1"><polyline fill="none" stroke="{{sr.color}}" stroke-width="{{sr.width}}" stroke-dasharray="{{sr.dash}}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="{{sg}}"></polyline></sc-for></sc-for>
+</svg>
+<sc-for list="{{hc.yTicks}}" as="t" hint-placeholder-count="4"><span style="{{t.style}}">{{t.label}}</span></sc-for>
+<sc-for list="{{hc.xTicks}}" as="t" hint-placeholder-count="6"><span style="{{t.style}}">{{t.label}}</span></sc-for>
+<sc-for list="{{hc.refs}}" as="r" hint-placeholder-count="0"><span style="{{r.style}}">{{r.label}}</span></sc-for>
+<sc-if value="{{hc.hovering}}" hint-placeholder-val="{{false}}">
+<div style="{{hc.guideStyle}}"></div>
+<sc-for list="{{hc.dots}}" as="d" hint-placeholder-count="0"><span style="{{d.style}}"></span></sc-for>
+<div role="tooltip" style="{{hc.tipStyle}}">
+<div style="font-size: 12px; color: #C9CED6">{{hc.tipDate}}</div>
+<sc-for list="{{hc.tipRows}}" as="tr" hint-placeholder-count="2"><div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 13px"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="{{tr.swatch}}"></span>{{tr.name}}</span><strong>{{tr.value}}</strong></div></sc-for>
+</div>
+</sc-if>
+<sc-for list="{{hc.cols}}" as="col" hint-placeholder-count="0"><div aria-hidden="true" onMouseEnter="{{col.hover}}" style="{{col.style}}"></div></sc-for>
+</div>
+<div style="text-align: center; font-size: 12px; color: #4A5260">{{hc.xTitle}}</div>
+</div>
+</div>
+<div style="font-size: 13px; color: #4A5260">{{hc.note}}</div>
+</div>
+</sc-if>
+<sc-if value="{{hc.canWx}}" hint-placeholder-val="{{false}}"><label style="display: flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; font-size: 13px"><input type="checkbox" checked="{{hc.showWx}}" onChange="{{hc.toggleWx}}" style="width: 18px; height: 18px">Show outdoor temperature</label></sc-if>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; padding-top: 6px; border-top: 1px solid #EEF0F3">
+<div style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 13px; font-weight: 600; color: #4A5260; letter-spacing: 0.5px">ALERTS ON THIS POINT</h3>
+<sc-for list="{{hc.alerts}}" as="al" hint-placeholder-count="0"><a href="Alerts.dc.html" style="display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-top: 1px solid #F4F5F7; color: #141820; text-decoration: none; font-size: 13px"><span style="{{al.style}}">{{al.p}}</span><span>{{al.text}}</span></a></sc-for>
+<sc-if value="{{hc.noAlerts}}" hint-placeholder-val="{{true}}"><div style="font-size: 13px; color: #4A5260">No alerts on this point in the range shown.</div></sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 13px; font-weight: 600; color: #4A5260; letter-spacing: 0.5px">WORK ORDERS FOR THIS EQUIPMENT</h3>
+<sc-for list="{{hc.wos}}" as="w" hint-placeholder-count="0"><div style="display: flex; gap: 10px; padding: 6px 0; border-top: 1px solid #F4F5F7; font-size: 13px"><span style="flex: 0 0 52px; color: #4A5260">{{w.when}}</span><span><strong>{{w.wo}}</strong> {{w.text}}</span></div></sc-for>
+<sc-if value="{{hc.noWos}}" hint-placeholder-val="{{true}}"><div style="font-size: 13px; color: #4A5260">No corrective work orders found for this equipment.</div></sc-if>
+</div>
+</div>
+<sc-if value="{{hc.none}}" hint-placeholder-val="{{false}}"><div style="color: #4A5260">No valid readings for this point in this range.</div></sc-if>
+</div>
+</div>
+</sc-if>
+<div style="font-size: 12px; color: #4A5260">Source: dashboard_feed.json, built {{generated}} from data/cleaned_v2 and 02_modeling. Each nightly export adds a day; the page opens on the newest one.</div>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { feed: null, err: '', date: '', plant: 'A' };
+    this.colors = { A: '#1E4FBF', B: '#7A4FC4', C: '#0E7C70' };
+  }
+  componentDidMount() {
+    fetch('/_blob/89aeb442561102f8f67a91724355cad9')
+      .then((r) => r.json())
+      .then((f) => this.setState({ feed: f, date: f.dates[f.dates.length - 1] }))
+      .catch((e) => this.setState({ err: String(e) }));
+  }
+  vals(a) { return (a || []).filter((v) => v !== null && v !== undefined); }
+  mean(a) { const v = this.vals(a); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; }
+  median(a) { const v = this.vals(a).slice().sort((x, y) => x - y); if (!v.length) return null; const m = Math.floor(v.length / 2); return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; }
+  fmtDate(d, long) {
+    const dt = new Date(d + 'T12:00:00');
+    return dt.toLocaleDateString('en-US', long ? { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' } : { month: 'short', day: 'numeric' });
+  }
+  ids(P, g) { return this.state.feed.plants[P].points.filter((p) => p.group === g).map((p) => p.id); }
+  label(P, id) { const p = this.state.feed.plants[P].points.find((x) => x.id === id); return p ? p.label : id; }
+  prevDates(P, date, n) {
+    const days = this.state.feed.plants[P].days; const out = [];
+    const ds = Object.keys(days).filter((d) => d < date && Object.keys(days[d].h).length).sort();
+    return ds.slice(-n);
+  }
+  coldStats(P, date) {
+    const day = this.state.feed.plants[P].days[date];
+    if (!day || !Object.keys(day.h).length) return null;
+    let valid = 0, above = 0, rooms = 0, roomsOver = 0;
+    this.ids(P, 'cooler').forEach((id) => {
+      const v = this.vals(day.h[id]); if (!v.length) return;
+      rooms++; valid += v.length; const a = v.filter((x) => x > 41).length; above += a; if (a) roomsOver++;
+    });
+    return { valid: valid, above: above, rooms: rooms, roomsOver: roomsOver, pct: valid ? 100 * (valid - above) / valid : null };
+  }
+  series(P, date, fn, n) {
+    const f = this.state.feed; const i = f.dates.indexOf(date);
+    const ds = f.dates.slice(Math.max(0, i - (n || 30) + 1), i + 1);
+    return ds.map((d) => ({ d: d, v: fn(P, d) }));
+  }
+  niceStep(span) {
+    const raw = span / 4; const p = Math.pow(10, Math.floor(Math.log10(raw || 1))); const m = raw / p;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+  }
+  // series: [{ name, color, dash, width, vals: [{ d, v }] }]; opts: { min, max, fmt, yTitle, refs: [{ v, label, color }] }
+  // series: [{ name, color, dash, dots, width, vals: [{ d, v }] }]
+  // opts: { max, fmt (axis), vfmt (hover), refs: [{ v, label, color }], key }
+  plot(series, opts) {
+    let all = []; series.filter((s) => !s.hidden).forEach((s) => s.vals.forEach((p) => { if (p.v !== null && p.v !== undefined) all.push(p.v); }));
+    if (opts.band) opts.band.lo.concat(opts.band.hi).forEach((v) => { if (v !== null && v !== undefined) all.push(v); });
+    if (!all.length) return null;
+    (opts.refs || []).forEach((r) => all.push(r.v));
+    let lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+    if (opts.max !== undefined) hi = Math.max(hi, opts.max);
+    if (hi - lo < 1) { const m = (hi + lo) / 2; hi = m + 1; lo = m - 1; }
+    const step = this.niceStep((hi - lo) * 4 / 3);
+    lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+    if (opts.max !== undefined) hi = Math.min(hi, opts.max);
+    const n = series[0].vals.length;
+    const X = (i) => 64 + (n > 1 ? i / (n - 1) : 0.5) * 552; const Y = (v) => 260 - (v - lo) / (hi - lo) * 240;
+    const pctX = (x) => (x / 640 * 100).toFixed(2) + '%', pctY = (y) => (y / 300 * 100).toFixed(2) + '%';
+    const lab = 'position: absolute; font-size: 12px; color: #4A5260; white-space: nowrap; pointer-events: none; ';
+    const yTicks = []; for (let v = lo; v <= hi + step / 2; v += step) yTicks.push({ y: Y(v).toFixed(1), label: opts.fmt(v), style: lab + 'right: ' + (100 - 58 / 640 * 100).toFixed(2) + '%; top: ' + pctY(Y(v)) + '; transform: translateY(-50%)' });
+    const nt = Math.min(6, n); const xTicks = [];
+    for (let k = 0; k < nt; k++) { const i = Math.round(k * (n - 1) / Math.max(nt - 1, 1)); xTicks.push({ x: X(i).toFixed(1), label: this.fmtDate(series[0].vals[i].d), style: lab + 'left: ' + pctX(X(i)) + '; top: ' + pctY(272) + '; transform: translateX(-50%)' }); }
+    const out = series.filter((s) => !s.hidden).map((s) => {
+      const segs = []; let cur = [];
+      s.vals.forEach((p, i) => {
+        if (p.v === null || p.v === undefined) { if (cur.length) segs.push(cur.join(' ')); cur = []; return; }
+        const pt = X(i).toFixed(1) + ',' + Y(p.v).toFixed(1);
+        if (s.dots) segs.push(pt + ' ' + pt); else cur.push(pt);
+      });
+      if (cur.length) segs.push(cur.length === 1 ? cur[0] + ' ' + cur[0] : cur.join(' '));
+      return { color: s.color, dash: s.dash || 'none', width: s.dots ? 9 : (s.width || 2.5), segs: segs };
+    });
+    const bands = [];
+    if (opts.band) { let top = [], bot = []; const flush = () => { if (top.length) bands.push(top.concat(bot.reverse()).join(' ')); top = []; bot = []; };
+      for (let i = 0; i < n; i++) { const a = opts.band.lo[i], b2 = opts.band.hi[i]; if (a === null || a === undefined || b2 === null || b2 === undefined) { flush(); continue; } top.push(X(i).toFixed(1) + ',' + Y(b2).toFixed(1)); bot.push(X(i).toFixed(1) + ',' + Y(a).toFixed(1)); }
+      flush(); }
+    const legend = series.filter((s) => !s.hidden).map((s) => ({ name: s.name, swatch: s.dots ? 'display: inline-block; width: 10px; height: 10px; border-radius: 5px; background: ' + s.color : 'display: inline-block; width: 22px; height: 0; border-top: 3px ' + (s.dash ? 'dashed' : 'solid') + ' ' + s.color }));
+    if (opts.band) legend.push({ name: opts.band.name, swatch: 'display: inline-block; width: 22px; height: 12px; border-radius: 3px; background: ' + opts.band.color });
+    const refs = (opts.refs || []).map((r) => ({ y: Y(r.v).toFixed(1), label: r.label, color: r.color, style: lab + 'right: ' + (100 - 614 / 640 * 100).toFixed(2) + '%; top: ' + pctY(Y(r.v) - 3) + '; transform: translateY(-100%); color: ' + r.color + '; font-weight: 600; background: rgba(255,255,255,0.85); padding: 0 3px; border-radius: 3px' }));
+    // hover: one invisible column per day
+    const key = opts.key; const hov = this.state.ch && this.state.ch.k === key ? this.state.ch.i : -1;
+    const w = n > 1 ? 552 / (n - 1) : 552;
+    const cols = series[0].vals.map((p, i) => ({
+      style: 'position: absolute; top: ' + pctY(20) + '; height: ' + (240 / 300 * 100).toFixed(2) + '%; left: ' + pctX(Math.max(64, X(i) - w / 2)) + '; width: ' + ((Math.min(616, X(i) + w / 2) - Math.max(64, X(i) - w / 2)) / 640 * 100).toFixed(2) + '%; cursor: crosshair',
+      hover: () => { const c = this.state.ch; if (!c || c.k !== key || c.i !== i) this.setState({ ch: { k: key, i: i } }); }
+    }));
+    const shades = (opts.shades || []).map((sh) => ({ x: X(sh.i0).toFixed(1), w: Math.max(X(sh.i1) - X(sh.i0), 2).toFixed(1) }));
+    const res = { yTicks: yTicks, xTicks: xTicks, series: out, legend: legend, refs: refs, cols: cols, hovering: hov >= 0, bands: bands, shades: shades, bandColor: opts.band ? opts.band.color : 'none',
+      leave: () => { if (this.state.ch) this.setState({ ch: null }); }, dots: [], tipRows: [], tipDate: '', tipStyle: '', guideStyle: '' };
+    if (hov >= 0) {
+      const x = X(hov); const vf = opts.vfmt || opts.fmt;
+      res.guideStyle = 'position: absolute; pointer-events: none; left: ' + pctX(x) + '; top: ' + pctY(20) + '; height: ' + (240 / 300 * 100).toFixed(2) + '%; width: 0; border-left: 1px dashed #141820';
+      res.dots = series.filter((s) => !s.hidden && s.vals[hov].v !== null && s.vals[hov].v !== undefined).map((s) => ({ style: 'position: absolute; pointer-events: none; width: 10px; height: 10px; border-radius: 6px; border: 2px solid #FFFFFF; box-shadow: 0 0 0 1px ' + s.color + '; background: ' + s.color + '; left: ' + pctX(x) + '; top: ' + pctY(Y(s.vals[hov].v)) + '; transform: translate(-50%, -50%)' }));
+      res.tipRows = series.map((s) => ({ name: s.name, value: s.vals[hov].v === null || s.vals[hov].v === undefined ? (opts.nullText || 'no data') : (s.fmt || vf)(s.vals[hov].v), swatch: 'display: inline-block; width: 10px; height: 10px; border-radius: 5px; background: ' + (s.color || '#8E96A3') }));
+      res.tipDate = series[0].vals[hov].label || this.fmtDate(series[0].vals[hov].d, true);
+      const flip = x > 400;
+      res.tipStyle = 'position: absolute; pointer-events: none; z-index: 5; top: ' + pctY(22) + '; ' + (flip ? 'right: calc(' + (100 - x / 640 * 100).toFixed(2) + '% + 12px)' : 'left: calc(' + pctX(x) + ' + 12px)') + '; min-width: 200px; max-width: 320px; padding: 8px 10px; border-radius: 8px; background: #141820; color: #FFFFFF; box-shadow: 0 6px 18px rgba(20,24,32,0.3); display: flex; flex-direction: column; gap: 4px';
+    }
+    return res;
+  }
+  // ---------- alert levels: the team model's verdict per sensor and day ----------
+  // Nothing is computed here: each day in the feed carries the model's verdict per sensor (day.v: level 0/2/3/4,
+  // reason, alert hours, tag) and its expected value and spread per hour (day.m), from 02_modeling/system.
+  zcut() { const f = this.state.feed; return (f && f.model && f.model.params && f.model.params.Z_CUT) || 3.5; }
+  expBand(P, id, d) {
+    const day = this.state.feed.plants[P].days[d]; const z = this.zcut();
+    const e = day && day.m ? day.m[id] : null; const lo = [], hi = [], md = [];
+    for (let h = 0; h < 24; h++) { const a = e ? e[0][h] : null, sg = e ? e[1][h] : null; md.push(a); lo.push(a === null || sg === null ? null : a - z * sg); hi.push(a === null || sg === null ? null : a + z * sg); }
+    return { lo: lo, hi: hi, md: md };
+  }
+  alertEval(P, p, d) {
+    const pl = this.state.feed.plants[P]; const day = pl.days[d];
+    if (!day || !Object.keys(day.h).length) return { lvl: -1, reason: 'No export for this day', hours: [] };
+    if (!this.vals(day.h[p.id]).length) return { lvl: -1, reason: 'No valid reading', hours: [] };
+    const v = day.v ? day.v[p.id] : null;
+    if (!v) return { lvl: 0, reason: 'No verdict from the model', hours: [] };
+    const tag = v[3];
+    if (tag === 'info') return { lvl: 0, info: true, reason: v[1], hours: [] };
+    if (tag === 'off') return { lvl: 0, off: true, reason: v[1], hours: [] };
+    if (tag === 'standing' || tag === 'explained') return { lvl: v[0], sup: true, tag: tag, reason: v[1], hours: v[2] };
+    return { lvl: v[0], reason: v[1], hours: v[2] };
+  }
+  renderVals() {
+    const st = this.state; const f = st.feed;
+    const atLatest = !f || st.date === f.dates[f.dates.length - 1], atFirst = !f || st.date === f.dates[0];
+    const navBtn = (off, extra) => 'height: 40px; border-radius: 8px; ' + extra + (off ? 'border: 1px solid #E4E7EC; background: #F4F5F7; color: #A0A6B1; cursor: not-allowed' : 'border: 1px solid #C9CED6; background: #FFFFFF; color: #141820; cursor: pointer');
+    const base = { atLatest: atLatest, atFirst: atFirst,
+      prevStyle: navBtn(atFirst, 'width: 40px; font-size: 18px; '), nextStyle: navBtn(atLatest, 'width: 40px; font-size: 18px; '), latestStyle: navBtn(atLatest, 'padding: 0 14px; font-size: 14px; font-weight: 600; '),
+      loading: !f && !st.err, error: !!st.err, errorText: st.err, ready: !!f, date: st.date };
+    if (!f) return Object.assign(base, { dateLong: '…', latestNote: '', simDay: false, realDay: false, kpi: {}, plantCards: [], heatRows: [], hourHeads: [], plantTabs: [], hv: { none: true, some: false, tags: [], when: '', room: '', swatch: '', value: '', usual: '', around: '', tipStyle: '' }, catTabs: [], legend: [], hc: { open: false, canWx: false, alerts: [], wos: [], shades: [], ranges: [], legend: [], yTicks: [], xTicks: [], series: [], refs: [], cols: [], bands: [], dots: [], tipRows: [] }, rowHead: '', gridTitle: '', gridSub: '', charts: [], detRows: [], detTitle: '', plantName: '', roundRows: [], sched: [], activeCount: 0, hasActive: false });
+    const date = st.date; const latest = f.dates[f.dates.length - 1];
+    const step = (k) => () => { const i = f.dates.indexOf(this.state.date) + k; if (i >= 0 && i < f.dates.length) this.setState({ date: f.dates[i] }); };
+    const isActive = (a) => a.start.slice(0, 10) <= date && a.end.slice(0, 10) >= date && a.notify;
+    const active = f.alerts.filter(isActive);
+    // KPIs
+    let valid = 0, above = 0, rooms = 0, roomsOver = 0, kwh = 0, kwhAvg = 0, rep = 0, repExp = 0;
+    const plantCards = ['A', 'B', 'C'].map((P) => {
+      const pl = f.plants[P]; const day = pl.days[date];
+      const cs = this.coldStats(P, date);
+      const has = !!cs;
+      if (day) { rep += day.reports[0]; repExp += day.reports[1]; }
+      const card = { name: pl.name, hasData: has, noData: !has, pick: () => this.setState({ plant: P, hover: null }) };
+      const nAct = active.filter((a) => a.plant === P).length;
+      card.alerts = nAct ? nAct + ' active alert' + (nAct > 1 ? 's' : '') : 'No active alerts';
+      const chipBase = 'display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 13px; font-size: 12px; font-weight: 700; ';
+      if (!has) { card.chip = 'No data'; card.chipStyle = chipBase + 'border: 1.5px dashed #5B34B5; color: #5B34B5'; return card; }
+      valid += cs.valid; above += cs.above; rooms += cs.rooms; roomsOver += cs.roomsOver;
+      card.cold = cs.pct.toFixed(1) + '% of hours ≤ 41°F · ' + cs.roomsOver + ' of ' + cs.rooms + ' rooms went over';
+      card.chip = cs.roomsOver ? cs.roomsOver + ' room' + (cs.roomsOver > 1 ? 's' : '') + ' above 41°F' : 'Cold rooms OK';
+      card.chipStyle = chipBase + (cs.roomsOver ? 'background: #FFF4E5; color: #9A3A00' : 'background: #E6F4EA; color: #0B6B3A');
+      // freezers vs the model's expected value for the day (mean of the hourly expected values)
+      const prev = this.prevDates(P, date, 28);
+      let worst = null;
+      this.ids(P, 'freezer').forEach((id) => {
+        const vd = day.v ? day.v[id] : null; if (vd && vd[3] === 'off') return;      // production-cycled and not judged today
+        const m = this.mean(day.h[id]); if (m === null) return;
+        const u = this.mean(day.m && day.m[id] ? day.m[id][0] : null);
+        if (u === null) return; const dlt = m - u;
+        if (worst === null || dlt > worst.d) worst = { id: id, d: dlt, m: m };
+      });
+      const nF = this.ids(P, 'freezer').length;
+      card.freezer = worst === null ? nF + ' freezers · no expected value yet' : (worst.d > 3 ? this.label(P, worst.id) + ' ' + worst.d.toFixed(1) + '°F warmer than expected' : nF + ' freezers within 3°F of expected');
+      const eid = this.ids(P, 'engine')[0];
+      const em = eid ? this.mean(day.h[eid]) : null; const om = this.mean(day.wx);
+      card.engine = em === null ? 'No sensor' : em.toFixed(1) + '°F' + (om !== null ? ' · ' + (em - om >= 0 ? '+' : '') + (em - om).toFixed(1) + '°F vs outdoor' : '');
+      if (day.energy) {
+        const avg = this.mean(prev.map((d) => pl.days[d].energy ? pl.days[d].energy.kwh : null));
+        kwh += day.energy.kwh; kwhAvg += avg || 0;
+        card.energy = day.energy.kwh.toLocaleString() + ' kWh' + (avg ? ' · ' + ((day.energy.kwh / avg - 1) * 100 >= 0 ? '+' : '') + ((day.energy.kwh / avg - 1) * 100).toFixed(0) + '% vs 28-day avg' : '');
+      } else card.energy = 'No meter data';
+      const blank = this.ids(P, 'cooler').concat(this.ids(P, 'freezer')).filter((id) => day.h[id] && !this.vals(day.h[id]).length).length;
+      card.data = day.reports[0] + ' of ' + day.reports[1] + ' reports' + (blank ? ' · ' + blank + ' sensor' + (blank > 1 ? 's' : '') + ' offline' : '');
+      card.dataStyle = 'text-align: right; ' + (day.reports[0] < day.reports[1] || blank ? 'color: #5B34B5; font-weight: 600' : '');
+      return card;
+    });
+    const kpi = {
+      compliance: valid ? (100 * (valid - above) / valid).toFixed(1) + '%' : '—',
+      complianceNote: above + ' room-hours above 41°F',
+      roomsOver: roomsOver + ' of ' + rooms,
+      roomsOverNote: 'Includes hours inside scheduled washdowns',
+      kwh: kwh ? Math.round(kwh).toLocaleString() + ' kWh' : '—',
+      kwhNote: kwhAvg ? ((kwh / kwhAvg - 1) * 100 >= 0 ? '+' : '') + ((kwh / kwhAvg - 1) * 100).toFixed(0) + '% vs 28-day average' : 'No meter data',
+      reports: rep + ' of ' + repExp,
+      reportsNote: repExp - rep ? (repExp - rep) + ' report group(s) missing' : 'Every report arrived'
+    };
+    // heat map
+    const P = st.plant; const pday = f.plants[P].days[date] || { h: {}, sched: [] };
+    const wash = [];
+    (pday.sched || []).filter((s) => s.activity === 'Sanitation' && s.start).forEach((s) => {
+      const a = parseInt(s.start, 10), b = parseInt(s.end, 10);
+      for (let h = a; h < b; h++) wash.push(h);
+    });
+    const hv0 = st.hover && st.hover.P === P && st.hover.date === date ? st.hover : null;
+    const hourName = (h) => (h % 12 || 12) + ':00 ' + (h < 12 ? 'a.m.' : 'p.m.');
+    const hourHeads = []; for (let h = 0; h < 24; h++) {
+      const on = hv0 && hv0.h === h;
+      hourHeads.push({ label: on ? String(h) : (h % 3 === 0 ? String(h) : ''), wash: wash.indexOf(h) >= 0 ? 'W' : '',
+        style: 'font-size: 11px; text-align: center; border-radius: 4px; ' + (on ? 'color: #FFFFFF; background: #141820; font-weight: 700' : 'color: #4A5260; font-weight: 500') });
+    }
+    const unitOf = (u) => (u === 'degF' ? '°F' : u === 'pct_level' ? '%' : u === 'pct_FLA' ? '% FLA' : ' ' + u);
+    const prev28 = this.prevDates(P, date, 28);
+    const qq = (a, p) => { const v = this.vals(a).slice().sort((x, y) => x - y); if (!v.length) return null; const i = (v.length - 1) * p, l = Math.floor(i), h2 = Math.ceil(i); return v[l] + (v[h2] - v[l]) * (i - l); };
+    const pts = f.plants[P].points;
+    const TABS = [
+      { key: 'cooler', label: 'Cold rooms', groups: ['cooler'], row: 'Room', sub: 'Colour = reading against the 41°F food-safety limit.' },
+      { key: 'freezer', label: 'Freezers', groups: ['freezer'], row: 'Freezer', sub: 'Colour = reading against its expected range for the hour (the model\'s rolling median ± 3.5 spreads, weather-adjusted).' },
+      { key: 'room', label: 'Work areas & docks', groups: ['room'], row: 'Area', sub: 'Colour = reading against its expected range for the hour (the model\'s rolling median ± 3.5 spreads, weather-adjusted).' },
+      { key: 'engine', label: 'Engine room & outdoor', groups: ['engine', 'ambient'], row: 'Point', sub: 'Colour = reading against its expected range for the hour (the model\'s rolling median ± 3.5 spreads, weather-adjusted).' },
+      { key: 'system', label: 'Refrigeration system', groups: ['level', 'pressure'], row: 'Vessel or pressure', sub: 'Vessel levels and discharge pressure. Colour = against its expected range for the hour (the model\'s rolling median ± 3.5 spreads, weather-adjusted).' },
+      { key: 'compressor', label: 'Compressors', groups: ['compressor'], row: 'Compressor', sub: 'Motor load (% FLA). Colour = against its expected range for the hour (the model\'s rolling median ± 3.5 spreads, weather-adjusted).' }
+    ].filter((t) => pts.some((p) => t.groups.indexOf(p.group) >= 0));
+    const tab = TABS.find((t) => t.key === st.tab) || TABS[0];
+    const isCold = tab.key === 'cooler';
+    const bandCache = {};
+    const band = (id, d) => { const k = id + '|' + (d || date); if (!bandCache[k]) bandCache[k] = this.expBand(P, id, d || date); return bandCache[k]; };
+    const c41 = (v) => v < 36 ? '#DCE8FB' : v < 39 ? '#A9C6F2' : v <= 41 ? '#6E9BE3' : v <= 45 ? '#F5A25D' : '#C2410C';
+    const devClass = (x, lo, hi, md, size) => { if (lo === null || hi === null) return 0; const big = size ? Math.abs(x - md) >= size : false; return x > hi ? (big ? 2 : 1) : x < lo ? (big ? -2 : -1) : 0; };
+    const devCol = { '-2': '#3B6FD8', '-1': '#A9C6F2', '0': '#CFE8D7', '1': '#F5A25D', '2': '#C2410C' };
+    const colorOf = (p, x, h, cold) => { if (x === null || x === undefined) return null; if (cold) return c41(x); const b0 = band(p.id); return devCol[String(devClass(x, b0.lo[h], b0.hi[h], b0.md[h], p.size))]; };
+    const offHours = (p, cold) => { const h = pday.h[p.id]; if (!h) return 0; if (cold) return this.vals(h).filter((x) => x > 41).length; const b0 = band(p.id); let n = 0; h.forEach((x, i) => { if (x !== null && x !== undefined && devClass(x, b0.lo[i], b0.hi[i], b0.md[i], p.size) !== 0) n++; }); return n; };
+    const cellBase = 'display: block; width: 100%; height: 22px; min-width: 22px; padding: 0; border-radius: 3px; cursor: pointer; position: relative; transition: transform 80ms; box-sizing: border-box; ';
+    const tabPts = pts.filter((p) => tab.groups.indexOf(p.group) >= 0);
+    const LVN = ['HEALTHY', '', 'WATCH', 'ATTENTION', 'CRITICAL'];
+    const LVS = ['background: #E6F4EA; color: #0B6B3A', 'background: #EAF1FF; color: #1E4FBF', 'background: #FFF7D6; color: #7A5300', 'background: #FFFFFF; color: #9A3A00; border: 1.5px solid #C2410C', 'background: #B42318; color: #FFFFFF'];
+    const bBase = 'display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.4px; white-space: nowrap; box-sizing: border-box; ';
+    const lvBadge = (ev) => ev.lvl < 0 ? { label: 'NO DATA', style: bBase + 'border: 1.5px dashed #5B34B5; color: #5B34B5' }
+      : ev.sup ? { label: ev.tag === 'standing' ? 'STANDING' : 'EXPLAINED', style: bBase + 'background: #EEF0F3; color: #4A5260' }
+      : ev.off ? { label: 'OFF', style: bBase + 'background: #EEF0F3; color: #4A5260' }
+      : ev.info ? { label: 'CONTEXT', style: bBase + 'background: #EEF0F3; color: #4A5260' }
+      : { label: LVN[ev.lvl], style: bBase + LVS[ev.lvl] };
+    const heatRows = tabPts.map((p) => {
+      const id = p.id; const u = unitOf(p.unit);
+      const v = pday.h[id] || new Array(24).fill(null); const lab = p.label;
+      const vv = this.vals(v); const off = offHours(p, isCold); const mx = vv.length ? Math.max.apply(null, vv) : null; const m = this.mean(v);
+      const rowOn = hv0 && hv0.id === id; const ev = this.alertEval(P, p, date);
+      return {
+        label: lab, plusLabel: 'Show history for ' + lab,
+        openHist: () => this.setState({ histId: id, ch: null, hover: null }),
+        labelStyle: 'font-size: 13px; padding-right: 8px; white-space: nowrap; ' + (rowOn ? 'font-weight: 700; color: #141820' : 'color: #141820'),
+        cells: v.map((x, h) => {
+          const on = rowOn && hv0.h === h; const col = colorOf(p, x, h, isCold);
+          return { tip: lab + ', ' + hourName(h) + ': ' + (x === null || x === undefined ? 'no valid reading' : x.toFixed(1) + u),
+            hover: (e) => {
+              const cur = this.state.hover;
+              if (cur && cur.id === id && cur.h === h && cur.date === date && cur.P === P) return;
+              const r = e && e.currentTarget && e.currentTarget.getBoundingClientRect ? e.currentTarget.getBoundingClientRect() : { left: 0, right: 0, top: 0, height: 0 };
+              const W = (typeof window !== 'undefined' && window.innerWidth) || 1440;
+              const flip = r.right + 300 > W;
+              this.setState({ hover: { P: P, date: date, id: id, h: h, x: flip ? r.left - 10 : r.right + 10, y: r.top + r.height / 2, flip: flip } });
+            },
+            style: cellBase + (col ? 'border: 0; background: ' + col + '; ' : 'border: 1px dashed #B9C0CC; background: #FFFFFF; ') +
+              (on ? 'outline: 2px solid #141820; outline-offset: 1px; transform: scale(1.18); z-index: 1; box-shadow: 0 2px 6px rgba(20,24,32,0.35)' : '') };
+        }),
+        alertBadge: lvBadge(ev).label, alertStyle: lvBadge(ev).style, alertReason: ev.reason,
+        summary: !vv.length ? 'No valid readings' : isCold ? 'max ' + mx.toFixed(1) + '°F · ' + off + ' h > 41°F' : 'avg ' + m.toFixed(1) + u + ' · ' + off + ' h outside expected',
+        sumStyle: 'text-align: right; font-size: 12px; padding-left: 8px; white-space: nowrap; ' + (off >= (isCold ? 1 : 3) ? 'color: #9A3A00; font-weight: 600' : 'color: #4A5260')
+      };
+    });
+    const catTabs = TABS.map((t) => {
+      const cold = t.key === 'cooler'; const tp = pts.filter((p) => t.groups.indexOf(p.group) >= 0);
+      const evs = tp.map((p) => this.alertEval(P, p, date)); const flagged = evs.filter((e) => e.lvl >= 2 && !e.sup).length; const worst = Math.max.apply(null, evs.filter((e) => !e.sup).map((e) => e.lvl).concat([0])); const on = t.key === tab.key;
+      return { label: t.label, on: on, count: flagged ? String(flagged) : '', pick: () => this.setState({ tab: t.key, hover: null }),
+        countStyle: flagged ? 'display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: 9px; font-size: 11px; font-weight: 700; ' + (worst >= 4 ? 'background: #B42318; color: #FFFFFF' : worst === 3 ? 'background: #F5A25D; color: #141820' : 'background: #FFF7D6; color: #7A5300') + (on ? '; box-shadow: 0 0 0 1.5px #FFFFFF' : '') : 'display: none',
+        style: 'height: 34px; padding: 0 12px; border-radius: 8px; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; ' + (on ? 'background: #141820; color: #FFFFFF; border: 1px solid #141820; font-weight: 700' : 'background: #FFFFFF; color: #141820; border: 1px solid #C9CED6; font-weight: 500') };
+    });
+    const sw = (bg, extra) => 'width: 14px; height: 14px; border-radius: 3px; box-sizing: border-box; background: ' + bg + '; ' + (extra || '');
+    const legend = (isCold
+      ? [['below 36°F', '#DCE8FB'], ['36–39°F', '#A9C6F2'], ['39–41°F', '#6E9BE3'], ['41–45°F', '#F5A25D'], ['above 45°F', '#C2410C']]
+      : [['below expected by a practical amount', '#3B6FD8'], ['below expected range', '#A9C6F2'], ['within expected range', '#CFE8D7'], ['above expected range', '#F5A25D'], ['above by a practical amount', '#C2410C']]
+    ).map((x) => ({ label: x[0], style: sw(x[1]) })).concat([{ label: 'no valid reading', style: sw('#FFFFFF', 'border: 1px dashed #B9C0CC') }]);
+    // hover detail for one cell
+    let hv = { none: true, some: false, tags: [], when: '', room: '', swatch: '', value: '', usual: '', around: '', tipStyle: '' };
+    const hp = hv0 ? tabPts.find((p) => p.id === hv0.id) : null;
+    if (hp) {
+      const id = hp.id, h = hv0.h; const arr = pday.h[id] || []; const u = unitOf(hp.unit);
+      const x = arr[h]; const has = x !== null && x !== undefined;
+      const b0 = band(id); const med = b0.md[h];
+      const fmt = (y) => (y === null || y === undefined ? '—' : y.toFixed(1) + u);
+      const tag = (text, st2) => ({ text: text, style: 'display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 11px; font-size: 11px; font-weight: 700; ' + st2 });
+      const tags = [];
+      if (!has) {
+        const iss = f.plants[P].sensorIssues.find((q) => q.point === id && q.first <= date && q.last >= date);
+        tags.push(tag(iss ? 'No valid reading: ' + iss.flag.replace(/_/g, ' ') : 'No valid reading', 'border: 1.5px dashed #C4B5FD; color: #E9E3FF'));
+      } else if (isCold) {
+        tags.push(x > 41 ? tag('Above the 41°F limit by ' + (x - 41).toFixed(1) + '°F', 'background: #F5A25D; color: #141820') : tag('Within the 41°F limit', 'background: #9FD5B3; color: #141820'));
+      } else {
+        const dc = devClass(x, b0.lo[h], b0.hi[h], b0.md[h], hp.size);
+        if (hp.group === 'compressor' && x < 5) tags.push(tag('Off', 'background: #3A414D; color: #FFFFFF'));
+        else if (b0.lo[h] === null) tags.push(tag('No expected range yet', 'background: #3A414D; color: #FFFFFF'));
+        else if (dc > 0) tags.push(tag('Above expected range by ' + (x - b0.hi[h]).toFixed(1) + u, 'background: #F5A25D; color: #141820'));
+        else if (dc < 0) tags.push(tag('Below expected range by ' + (b0.lo[h] - x).toFixed(1) + u, 'background: #A9C6F2; color: #141820'));
+        else tags.push(tag('Within expected range', 'background: #9FD5B3; color: #141820'));
+      }
+      if (wash.indexOf(h) >= 0) tags.push(tag('Scheduled washdown', 'background: #3A414D; color: #FFFFFF'));
+      const evh = this.alertEval(P, hp, date);
+      if (evh.lvl >= 2 && evh.hours.indexOf(h) >= 0) tags.unshift(tag((evh.sup ? (evh.tag === 'standing' ? 'Standing item' : 'Explained') + ' (' + LVN[evh.lvl] + '): ' : LVN[evh.lvl] + ' alert: ') + evh.reason, evh.lvl >= 4 ? 'background: #B42318; color: #FFFFFF' : evh.lvl === 3 ? 'background: #F5A25D; color: #141820' : evh.lvl === 2 ? 'background: #FFF7D6; color: #7A5300' : 'background: #EAF1FF; color: #1E4FBF'));
+      const col = colorOf(hp, x, h, isCold);
+      hv = {
+        none: false, some: true,
+        when: f.plants[P].name + ' · ' + this.fmtDate(date) + ' · ' + hourName(h),
+        room: hp.label, value: has ? x.toFixed(1) + u : 'No reading',
+        swatch: 'width: 18px; height: 18px; border-radius: 4px; flex: 0 0 18px; box-sizing: border-box; ' + (col ? 'background: ' + col : 'background: #FFFFFF; border: 1px dashed #B9C0CC'),
+        usual: med === null ? 'Not enough history yet' : fmt(med) + ' (range ' + fmt(b0.lo[h]) + ' to ' + fmt(b0.hi[h]) + ')' + (has ? ' · this hour is ' + (x - med >= 0 ? '+' : '') + (x - med).toFixed(1) + u : ''),
+        around: fmt(h > 0 ? arr[h - 1] : null) + ' · ' + fmt(h < 23 ? arr[h + 1] : null),
+        tags: tags,
+        tipStyle: 'position: fixed; left: ' + (hv0.x || 0) + 'px; top: ' + (hv0.y || 0) + 'px; transform: translate(' + (hv0.flip ? '-100%' : '0') + ', -50%); z-index: 50; width: 280px; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; background: #141820; color: #FFFFFF; box-shadow: 0 6px 20px rgba(20,24,32,0.3); pointer-events: none; display: flex; flex-direction: column; gap: 4px'
+      };
+    }
+    // "+" history: daily average with the daily min–max band
+    let hc = { open: false, has: false, none: false, canWx: false, showWx: false, toggleWx: () => {}, alerts: [], noAlerts: true, wos: [], noWos: true, shades: [], ranges: [], legend: [], yTicks: [], xTicks: [], series: [], refs: [], cols: [], bands: [], dots: [], tipRows: [], title: '', kicker: '', sub: '', yTitle: '', xTitle: '', aria: '', note: '', bandColor: 'none', hovering: false, guideStyle: '', tipStyle: '', tipDate: '', close: () => {}, leave: () => {} };
+    const hpt = st.histId ? pts.find((p) => p.id === st.histId) : null;
+    if (hpt) {
+      const u = unitOf(hpt.unit); const cold = hpt.group === 'cooler'; const mode = st.histRange || '90';
+      const canWx = hpt.unit === 'degF'; const showWx = canWx && !!st.histWx;
+      const iEnd = f.dates.indexOf(date);
+      const hourly = mode === '7h';
+      const n = hourly ? Math.min(7, iEnd + 1) : mode === 'all' ? iEnd + 1 : Math.min(90, iEnd + 1);
+      const ds = f.dates.slice(iEnd - n + 1, iEnd + 1);
+      const dayOf = (d) => f.plants[P].days[d];
+      const arrOf = (d) => { const x = dayOf(d); return x && x.h[hpt.id] ? this.vals(x.h[hpt.id]) : []; };
+      let series, opts2, note = '';
+      const fmtA = (v) => (Math.round(v * 10) / 10) + u;
+      if (hourly) {
+        const vals = [], wxv = [], shades = []; const blo = [], bhi = [];
+        ds.forEach((d, di) => {
+          const x = dayOf(d); const h = x && x.h[hpt.id];
+          const b0 = band(hpt.id, d); for (let k = 0; k < 24; k++) { vals.push({ d: d, v: h ? h[k] : null, label: this.fmtDate(d, true) + ', ' + hourName(k) }); wxv.push({ d: d, v: x && x.wx ? x.wx[k] : null }); blo.push(b0.lo[k]); bhi.push(b0.hi[k]); }
+          ((x && x.sched) || []).filter((sc) => sc.activity === 'Sanitation' && sc.start).forEach((sc) => shades.push({ i0: di * 24 + parseInt(sc.start, 10), i1: di * 24 + parseInt(sc.end, 10) }));
+        });
+        series = [{ name: 'Hourly reading', color: this.colors[P], width: 2, vals: vals }];
+        if (showWx) series.push({ name: 'Outdoor', color: '#6B7280', dash: '6 5', width: 1.5, vals: wxv });
+        opts2 = { key: 'hist', fmt: fmtA, vfmt: (v) => v.toFixed(1) + u, refs: cold ? [{ v: 41, label: '41°F limit', color: '#B42318' }] : [], shades: shades,
+          band: { lo: blo, hi: bhi, color: 'rgba(30,79,191,0.14)', name: 'Expected range for the hour (model)' } };
+        if (shades.length) opts2.band.name += ' · grey = washdown';
+      } else {
+        const avg = ds.map((d) => ({ d: d, v: this.mean(arrOf(d)) }));
+        const mn = ds.map((d) => { const a2 = arrOf(d); return { d: d, v: a2.length ? Math.min.apply(null, a2) : null }; });
+        const mx = ds.map((d) => { const a2 = arrOf(d); return { d: d, v: a2.length ? Math.max.apply(null, a2) : null }; });
+        series = [{ name: 'Daily average', color: this.colors[P], vals: avg }, { name: 'Daily high', hidden: true, color: '#C2410C', vals: mx }, { name: 'Daily low', hidden: true, color: '#3B6FD8', vals: mn }];
+        if (cold) series.push({ name: 'Hours above 41°F', hidden: true, color: '#F5A25D', fmt: (v) => v + ' h', vals: ds.map((d) => { const a2 = arrOf(d); return { d: d, v: a2.length ? a2.filter((x) => x > 41).length : null }; }) });
+        if (showWx) series.push({ name: 'Outdoor, daily average', color: '#6B7280', dash: '6 5', width: 1.5, vals: ds.map((d) => { const x = dayOf(d); return { d: d, v: x ? this.mean(x.wx) : null }; }) });
+        opts2 = { key: 'hist', fmt: fmtA, vfmt: (v) => v.toFixed(1) + u, refs: cold ? [{ v: 41, label: '41°F limit', color: '#B42318' }] : [],
+          band: { lo: mn.map((x) => x.v), hi: mx.map((x) => x.v), color: 'rgba(30,79,191,0.14)', name: 'Daily low to high' } };
+        const valid = avg.filter((x) => x.v !== null);
+        if (cold) { const daysOver = mx.filter((x) => x.v !== null && x.v > 41).length; const pk = mx.reduce((a2, b2) => (b2.v !== null && (a2 === null || b2.v > a2.v) ? b2 : a2), null); note = 'Went above 41°F on ' + daysOver + ' of ' + valid.length + ' days' + (pk ? '; highest ' + pk.v.toFixed(1) + '°F on ' + this.fmtDate(pk.d) : '') + '.'; }
+        else if (valid.length) { const vs = valid.map((x) => x.v); note = 'Daily average ranged ' + Math.min.apply(null, vs).toFixed(1) + u + ' to ' + Math.max.apply(null, vs).toFixed(1) + u + '.'; }
+      }
+      // gaps: hours with no valid reading on days that were exported, plus the sensor flags behind them
+      let gapH = 0; ds.forEach((d) => { const x = dayOf(d); if (x && Object.keys(x.h).length) { const h = x.h[hpt.id]; gapH += h ? h.filter((v) => v === null || v === undefined).length : 24; } });
+      const missingDays = ds.filter((d) => { const x = dayOf(d); return !x || !Object.keys(x.h).length; }).length;
+      const flags = f.plants[P].sensorIssues.filter((q) => q.point === hpt.id && q.last >= ds[0] && q.first <= date).map((q) => q.flag.replace(/_/g, ' ') + ' ' + this.fmtDate(q.first) + (q.last !== q.first ? '–' + this.fmtDate(q.last) : ''));
+      const gaps = gapH ? gapH + ' hours with no valid reading' + (flags.length ? ' (' + flags.join('; ') + ')' : '') : 'No gaps on exported days';
+      note = (note ? note + ' ' : '') + gaps + (missingDays ? '; ' + missingDays + ' day' + (missingDays === 1 ? '' : 's') + ' with no export.' : '.');
+      const fcp = f.forecast && f.forecast.plants[P] ? f.forecast.plants[P][hpt.id] : null;
+      if (fcp && date === latest) {
+        const p50 = this.vals(fcp[0].slice(0, 24)), lo = this.vals(fcp[1].slice(0, 24)), hi = this.vals(fcp[2].slice(0, 24));
+        if (p50.length) note += ' Forecast for ' + this.fmtDate(f.forecast.start.slice(0, 10)) + ' (' + fcp[3] + '): average ' + fmtA(this.mean(p50)) + ', 80% band ' + fmtA(Math.min.apply(null, lo)) + ' to ' + fmtA(Math.max.apply(null, hi)) + (cold && Math.max.apply(null, hi) > 41 ? '; the band reaches above 41°F.' : '.');
+      }
+      const pl2 = this.plot(series, opts2);
+      // alerts on this point and work orders for the equipment
+      const badgeOf = { Critical: 'background: #B42318; color: #FFFFFF', Attention: 'border: 1.5px solid #C2410C; color: #9A3A00', Watch: 'background: #FFF7D6; color: #7A5300', 'Data issue': 'border: 1.5px dashed #5B34B5; color: #5B34B5' };
+      const hAlerts = f.alerts.filter((al) => al.plant === P && al.pointIds.indexOf(hpt.id) >= 0 && al.end.slice(0, 10) >= ds[0] && al.start.slice(0, 10) <= date).slice(-6).reverse()
+        .map((al) => ({ p: al.priority.toUpperCase(), style: 'flex: 0 0 auto; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 11px; font-weight: 700; ' + badgeOf[al.priority],
+          text: al.title + ' · ' + this.fmtDate(al.start.slice(0, 10)) + (al.end.slice(0, 10) !== al.start.slice(0, 10) ? '–' + this.fmtDate(al.end.slice(0, 10)) : '') + ' · ' + al.detail }));
+      const tok = (hpt.label.match(/^(U[CF]-[\d/]+|SF-\d)/) || [])[1] || (hpt.label.match(/C0(\d)$/) ? 'C-' + hpt.label.match(/C0(\d)$/)[1] : null);
+      const hWos = f.workOrders.filter((w) => w.plant === P && w.opened <= date && ((tok && new RegExp('-' + tok.replace(/[/]/g, '\\/') + '($|[^0-9/])').test(w.asset)) || (hpt.group === 'engine' && /-EF-\d/.test(w.asset)))).slice(-5).reverse()
+        .map((w) => ({ when: this.fmtDate(w.opened), wo: w.wo, text: w.desc + (w.notes ? ' — ' + w.notes : '') }));
+      const seg2 = (on) => 'height: 34px; padding: 0 12px; border: 0; border-radius: 7px; font-size: 13px; cursor: pointer; ' + (on ? 'background: #FFFFFF; color: #141820; font-weight: 700' : 'background: transparent; color: #4A5260; font-weight: 500');
+      hc = Object.assign({ open: true, has: !!pl2, none: !pl2, kicker: f.plants[P].name + ' · history', title: hpt.label,
+        sub: (hourly ? 'Last 7 days, every hour, ' : mode === 'all' ? 'All history, ' : 'Last 90 days, ') + this.fmtDate(ds[0]) + ' to ' + this.fmtDate(date) + '. ' + (hourly ? 'Band = the model\'s expected range for that hour.' : 'Line = daily average; shading = that day\'s low to high.'),
+        yTitle: { degF: 'Temperature (°F)', pct_level: 'Level (%)', psig: 'Pressure (psig)', pct_FLA: 'Motor load (% FLA)' }[hpt.unit] || hpt.unit, xTitle: 'Date', aria: hpt.label + ' history', note: note,
+        canWx: canWx, showWx: showWx, toggleWx: () => this.setState({ histWx: !this.state.histWx, ch: null }),
+        alerts: hAlerts, noAlerts: !hAlerts.length, wos: hWos, noWos: !hWos.length,
+        close: () => this.setState({ histId: null, ch: null }),
+        ranges: [['7h', '7 days, hourly'], ['90', 'Last 90 days'], ['all', 'All history']].map((r) => ({ label: r[1], on: mode === r[0], style: seg2(mode === r[0]), pick: () => this.setState({ histRange: r[0], ch: null }) })) }, pl2 || {});
+    }
+    const plantTabs = ['A', 'B', 'C'].map((k) => ({ label: 'Plant ' + k, on: P === k, pick: () => this.setState({ plant: k }),
+      style: 'height: 34px; padding: 0 12px; border: 0; border-radius: 7px; font-size: 13px; cursor: pointer; ' + (P === k ? 'background: #FFFFFF; color: #141820; font-weight: 700' : 'background: transparent; color: #4A5260; font-weight: 500') }));
+    // deep dive charts
+    const R = 90;
+    const plantSeries = (fn, name) => [{ name: name || 'Plant ' + P, color: this.colors[P], vals: this.series(P, date, fn, R) }];
+    const charts = [];
+    const pctFn = (k, d) => { const c = this.coldStats(k, d); return c ? c.pct : null; };
+    const cp = this.plot(plantSeries(pctFn, '% of cold-room hours at or below 41°F'), { key: 'pct', max: 100, fmt: (v) => (Math.round(v * 10) / 10) + '%', vfmt: (v) => v.toFixed(1) + '% of hours' });
+    charts.push(Object.assign({ title: 'Cold-room hours at or below 41°F, ' + f.plants[P].name, sub: 'Share of all hourly cold-room readings per day. 100% means no room went over.',
+      yTitle: '% of hours ≤ 41°F', xTitle: 'Date', aria: 'Daily share of cold-room hours at or below 41 degrees, per plant', has: !!cp, none: !cp, noneText: 'No data in this range.',
+      note: 'Dips during a scheduled washdown are expected; a dip outside washdown is worth a look in the grid above.' }, cp || {}));
+    const kwFn = (k, d) => { const x = f.plants[k].days[d]; return x && x.energy ? x.energy.kwh : null; };
+    const kp = this.plot(plantSeries(kwFn, 'kWh per day'), { key: 'kwh', fmt: (v) => (v / 1000).toFixed(v % 1000 ? 1 : 0) + 'k', vfmt: (v) => Math.round(v).toLocaleString('en-US') + ' kWh' });
+    charts.push(Object.assign({ title: 'Electricity per day, ' + f.plants[P].name, sub: 'Utility meter, kWh per day. Gaps = no meter data (June).', yTitle: 'kWh per day', xTitle: 'Date',
+      aria: 'Daily electricity use per plant', has: !!kp, none: !kp, noneText: 'No meter data in this range.', note: 'Compare with outdoor temperature: hotter days need more compressor work.' }, kp || {}));
+    const eid = this.ids(P, 'engine')[0];
+    let ep = null, note = '';
+    if (eid) {
+      const room = this.series(P, date, (k, d) => { const x = f.plants[k].days[d]; return x ? this.mean(x.h[eid]) : null; }, R);
+      const out = this.series(P, date, (k, d) => { const x = f.plants[k].days[d]; return x ? this.mean(x.wx) : null; }, R);
+      ep = this.plot([{ name: 'Engine room, daily average', color: '#1E4FBF', vals: room }, { name: 'Outdoor, daily average', color: '#6B7280', dash: '6 5', width: 2, vals: out }], { key: 'eng', fmt: (v) => (Math.round(v * 10) / 10) + '°F', vfmt: (v) => v.toFixed(1) + '°F' });
+      const t = room[room.length - 1].v, o = out[out.length - 1].v;
+      note = t === null ? 'No engine room reading for ' + this.fmtDate(date) + '.' : o === null ? 'No outdoor reading for ' + this.fmtDate(date) + '.' : 'On ' + this.fmtDate(date) + ' the room averaged ' + t.toFixed(1) + '°F with ' + o.toFixed(1) + '°F outside (' + (t - o >= 0 ? '+' : '') + (t - o).toFixed(1) + '°F). A gap that grows while the weather cools points to ventilation, not weather.';
+    }
+    charts.push(Object.assign({ title: 'Engine room vs outdoor, Plant ' + P, sub: 'Daily averages from the controller and the nearby weather station.', yTitle: 'Temperature (°F)', xTitle: 'Date',
+      aria: 'Engine room daily average against outdoor daily average', has: !!ep, none: !ep, noneText: 'Plant ' + P + ' has no engine room sensor in its exports.', note: note }, ep || {}));
+    // dock doors, grouped by what each door sits next to
+    const serves = f.plants[P].doorServes || {};
+    const groupsD = {}; Object.keys(serves).forEach((d) => { const g = serves[d] === 'Dock' ? 'Other dock doors' : 'Next to ' + serves[d].replace(' (adjacent)', ''); (groupsD[g] = groupsD[g] || []).push(d); });
+    const gNames = Object.keys(groupsD).sort((a, b) => (a === 'Other dock doors') - (b === 'Other dock doors'));
+    const dColors = ['#C2410C', '#1E4FBF', '#0E7C70', '#7A4FC4'];
+    const dp = this.plot(gNames.map((g, i) => ({ name: g + ' (' + groupsD[g].join(', ') + ')', color: dColors[i % 4], vals: this.series(P, date, (k, d) => { const x = f.plants[k].days[d]; if (!x || !x.doors) return d.slice(5, 7) === '06' ? null : 0; return groupsD[g].reduce((t, door) => t + (x.doors[door] ? x.doors[door][0] : 0), 0); }, R) })), { key: 'doors', fmt: (v) => Math.round(v) + ' min', vfmt: (v) => Math.round(v) + ' min open' });
+    const todayDoors = pday.doors ? Object.keys(pday.doors).sort().map((d) => d + ' ' + Math.round(pday.doors[d][0]) + ' min (' + pday.doors[d][1] + 'x)').join(' · ') : 'no door events';
+    charts.push(Object.assign({ title: 'Dock doors open, Plant ' + P, sub: 'Minutes per day the doors stood open, grouped by the rooms they sit next to (asset register).', yTitle: 'Minutes open per day', xTitle: 'Date',
+      aria: 'Daily dock door open minutes', has: !!dp, none: !dp, noneText: 'No dock door data in this range.',
+      note: 'On ' + this.fmtDate(date) + ': ' + todayDoors + '. Long openings next to a cold room can explain a warm hour in the grid above.' }, dp || {}));
+    // controller alarms, rolling 7-day count per plant
+    const covered = (d) => (f.alarmMonths || []).indexOf(d.slice(0, 7)) >= 0;
+    const alarm7 = (k, d) => { if (!covered(d)) return null; const i = f.dates.indexOf(d); let n = 0; for (let j = Math.max(0, i - 6); j <= i; j++) { const x = f.plants[k].days[f.dates[j]]; if (x && x.alarms) n += x.alarms[0]; } return n; };
+    const ap = this.plot(plantSeries(alarm7, 'Alarms in the past 7 days'), { key: 'alarms', fmt: (v) => String(Math.round(v)), vfmt: (v) => Math.round(v) + ' alarms', refs: [{ v: 2, label: 'Goal: at most 2 false alerts a week', color: '#0B6B3A' }] });
+    let unack = 0, tot = 0; f.dates.slice(Math.max(0, f.dates.indexOf(date) - R + 1), f.dates.indexOf(date) + 1).forEach((d) => { const x = f.plants[P].days[d]; if (x && x.alarms) { tot += x.alarms[0]; unack += x.alarms[1]; } });
+    charts.push(Object.assign({ title: 'Controller alarms, ' + f.plants[P].name, sub: 'Alarms raised by the existing plant controllers, counted over a rolling week. No alarm history for June.', yTitle: 'Alarms in the past 7 days', xTitle: 'Date',
+      aria: 'Rolling seven-day controller alarm count per plant', has: !!ap, none: !ap, noneText: 'No alarm history in this range.',
+      note: tot + ' alarms in the ' + R + ' days shown, ' + unack + ' never acknowledged. This is how noisy alarms are today, before the new system.' }, ap || {}));
+    // ammonia detectors: daily peak ppm per plant, as dots
+    const nh3 = f.ammonia || { events: [], detectors: [] };
+    const peak = (k, d) => { let m = null; nh3.events.forEach((e) => { if (e.plant === k && e.ts.slice(0, 10) === d) m = Math.max(m || 0, e.ppm); }); return m; };
+    const np = this.plot([{ name: 'Highest reading that day', color: this.colors[P], dots: true, vals: this.series(P, date, peak, R) }], { key: 'nh3', nullText: 'none logged', fmt: (v) => Math.round(v) + ' ppm', vfmt: (v) => v.toFixed(1) + ' ppm', refs: [{ v: 25, label: 'Warning level 25 ppm (alarm 150, IDLH 300)', color: '#B42318' }] });
+    const nEv = nh3.events.filter((e) => e.plant === P && e.ts.slice(0, 10) <= date && e.ts.slice(0, 10) >= f.dates[Math.max(0, f.dates.indexOf(date) - R + 1)]);
+    charts.push(Object.assign({ title: 'Ammonia detector readings, ' + f.plants[P].name, sub: 'Highest logged reading per day. Every logged reading so far is below the warning level.', yTitle: 'Peak ammonia (ppm)', xTitle: 'Date',
+      aria: 'Daily peak ammonia readings per plant', has: !!np, none: !np, noneText: 'No ammonia readings in this range.',
+      note: nEv.length + ' readings logged in the ' + R + ' days shown' + (nEv.length ? ', highest ' + Math.max.apply(null, nEv.map((e) => e.ppm)) + ' ppm at ' + nEv.reduce((a, b) => (b.ppm > a.ppm ? b : a)).loc + '.' : '.') + ' No June detector data.' }, np || {}));
+    const dayMs = (d) => new Date(d + 'T12:00:00').getTime();
+    const detRows = nh3.detectors.filter((dt) => dt.plant === P).map((dt) => {
+      const left = Math.round((dayMs(dt.calDue) - dayMs(date)) / 864e5); const bump = Math.round((dayMs(date) - dayMs(dt.lastBump)) / 864e5);
+      const st2 = left < 0 ? ['Calibration overdue', 'background: #FDECEA; color: #8A1C12'] : left <= 30 ? ['Due in ' + left + ' days', 'background: #FFF7D6; color: #7A5300'] : ['OK', 'background: #E6F4EA; color: #0B6B3A'];
+      return { id: dt.id, plant: 'Plant ' + dt.plant, loc: dt.loc, due: this.fmtDate(dt.calDue), bump: this.fmtDate(dt.lastBump), status: st2[0], style: 'display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 11px; font-size: 12px; font-weight: 700; white-space: nowrap; ' + st2[1] };
+    });
+    // handheld rounds vs controller sensor, selected plant and range
+    const from = f.dates[Math.max(0, f.dates.indexOf(date) - R + 1)];
+    const agg = {};
+    (f.plants[P].rounds || []).forEach((r) => {
+      if (r.d < from || r.d > date) return; const x = f.plants[P].days[r.d]; const c = x && x.h[r.id] ? x.h[r.id][r.h] : null; if (c === null || c === undefined) return;
+      (agg[r.id] = agg[r.id] || []).push(r.v - c);
+    });
+    const roundRows = Object.keys(agg).map((id) => {
+      const dd = agg[id]; const mean = dd.reduce((a, b) => a + b, 0) / dd.length; const big = dd.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a), 0);
+      const bad = Math.abs(mean) >= 1;
+      return { point: this.label(P, id), n: String(dd.length), mean: (mean >= 0 ? '+' : '') + mean.toFixed(1) + '°F', big: (big >= 0 ? '+' : '') + big.toFixed(1) + '°F',
+        verdict: bad ? (mean > 0 ? 'Sensor may read low' : 'Sensor may read high') : 'Agrees', abs: Math.abs(mean),
+        style: 'display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 11px; font-size: 12px; font-weight: 700; white-space: nowrap; ' + (bad ? 'background: #FFF7D6; color: #7A5300' : 'background: #E6F4EA; color: #0B6B3A') };
+    }).sort((a, b) => b.abs - a.abs);
+    const sched = (pday.sched || []).map((s) => ({ what: s.activity + (s.note ? ': ' + s.note : ''), when: s.start ? s.start + '–' + s.end : 'All day' }));
+    return Object.assign(base, {
+      simDay: date.slice(0, 7) !== '2026-06', realDay: date.slice(0, 7) === '2026-06' && ['A', 'B', 'C'].some((P) => { const dd = f.plants[P].days[date]; return !!dd && Object.keys(dd.h).length > 0; }),
+      dateLong: this.fmtDate(date, true), latestNote: date === latest ? 'This is the latest day in the feed.' : 'Replaying a past day; the latest is ' + this.fmtDate(latest) + '.',
+      minDate: f.dates[0], maxDate: latest, generated: f.generated,
+      prevDay: step(-1), nextDay: step(1), goLatest: () => this.setState({ date: latest }),
+      pickDate: (e) => { const v = e.target.value; if (f.dates.indexOf(v) >= 0) this.setState({ date: v }); },
+      kpi: kpi, plantCards: plantCards, heatRows: heatRows, hourHeads: hourHeads, plantTabs: plantTabs,
+      hv: hv, clearHover: () => { if (this.state.hover) this.setState({ hover: null }); },
+      catTabs: catTabs, legend: legend, hc: hc, rowHead: tab.row, gridTitle: tab.label + ' hour by hour, ' + f.plants[P].name, gridSub: 'Each cell is one hourly reading. ' + tab.sub + ' W = scheduled washdown.', charts: charts, detRows: detRows, detTitle: 'Ammonia detectors, ' + f.plants[P].name + ': calibration and bump tests', plantName: f.plants[P].name, roundRows: roundRows, noRounds: !roundRows.length, roundsTitle: 'Handheld rounds vs sensors, Plant ' + P, rangeDays: R, dateShort: this.fmtDate(date), sched: sched, noSched: !sched.length, schedTitle: 'Schedule, Plant ' + P,
+      activeCount: active.length, hasActive: active.length > 0
+    });
+  }
+}
+</script>
+</body>
+</html>

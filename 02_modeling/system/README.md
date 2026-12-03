@@ -1,5 +1,9 @@
 # Cold Chain Intelligence: models (02_modeling/system)
 
+> **Branch `models/v3.3-candidate`:** `expected.py` and `detect.py` carry the proposed v3.3 re-baseline fix and `score.py`
+> adds strict scoring (see MODEL_CARD.md, "Candidate v3.3"). Not approved or frozen: `run_all.py` ends with a freeze
+> warning, and `run_night.py` / `tools/run_sim.py` (without `--candidate`) refuse these rules until a version is approved.
+
 ## Quick start for teammates
 1. **Install** (Python 3.13, from the repo root): `pip install -r requirements.txt`
 2. **Rebuild everything** (from `02_modeling/system`, about 5 to 10 minutes): `python run_all.py`. It reads
@@ -36,6 +40,7 @@ Run everything with **`python run_all.py`** from this folder (about 5 to 10 minu
 | 4e | `compressor_health.py` | Plant B compressors against themselves at the same load, running hours only (v3.2) | `alerts_compressor.csv`, `compressor_health_daily.csv` |
 | 5 | `forecast.py` | 24/48/72-hour forecast, P10/P50/P90, fair weather stand-in, method choice and conformal band from the last 14 days, explain misses | `forecast_comparison.csv`, `forecast_next.csv`, `forecast_misses.csv`, `forecast_hourly.pkl` |
 | 7 | `export_days.py` | One file per morning for the console: alerts with evidence (every number checked against the data), slow faults, sensor bands, tomorrow's forecast, report coverage, data-health notices | `app/data/days.json`, `app/data/days/<date>.json` |
+| 7a | `export_dashboard_feed.py` | The data file of the Cold Chain Monitor design prototype (claude.ai Design canvas): readings and operations records from `data/cleaned_v2`, plus the model's alerts (level and status), each sensor's verdict per day, its expected range per hour and the 72-hour forecast. Upload it to the canvas and point the screens' `fetch` at it | `dashboard_feed.json` (about 6 MB, not committed) |
 | 7b | `review_check.py` | Real June vs the 6 client reviews: every reviewer item and every alert of ours, agreed / missed / extra; plant status | `outputs/reviews/review_check.csv`, `review_status.csv` |
 | 7c | `review_writer.py` | Rebuilds the 6 reviews in the five-part format from our numbers only, every number footnoted to its source row (re-read and checked) | `outputs/reviews/review_<date>.md`, `side_by_side.html` |
 | 8 | `scorecard.py` | Whole scorecard in one CSV; `python scorecard.py --compare v2_baseline current` prints two versions side by side | `scorecard_current.csv` (Phase 0 baseline: `scorecard_v2_baseline.csv`) |

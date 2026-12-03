@@ -1,7 +1,7 @@
 split,horizon_h,misses,detection alert,sanitation window,delivery,dock door,schedule change,weather surprise,unexplained
-test,24,2367,246,41,282,0,479,30,1289
-test,48,2471,277,49,293,0,749,45,1058
-test,72,2517,275,49,324,0,856,46,967
-validate,24,185,54,0,0,0,0,5,126
-validate,48,301,79,0,0,0,0,11,211
-validate,72,298,74,0,0,0,0,13,211
+test,24,2363,247,39,287,0,484,32,1274
+test,48,2472,269,43,284,0,746,64,1066
+test,72,2461,261,44,313,0,819,83,941
+validate,24,179,53,0,0,0,0,3,123
+validate,48,302,79,0,0,0,0,11,212
+validate,72,297,74,0,0,0,0,13,210

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Priority badge system</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 880px; height: 844px; box-sizing: border-box; padding: 40px; display: flex; flex-direction: column; gap: 24px; background: #FFFFFF; color: #141820; font-family: Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.4">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700">Priority and status badges</h1>
+<p style="margin: 0; color: #4A5260; max-width: 680px">One badge component, used on tiles, rows, charts, notifications and emails. The levels are the team model's and the client's: Critical, Attention, Watch. Every state has a colour, an icon and a word, so it still reads in greyscale and for colour-blind users.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: 150px 1fr 90px 150px; gap: 0; border: 1px solid #DDE1E7; border-radius: 12px; overflow: hidden">
+<div style="padding: 10px 14px; background: #F4F5F7; font-size: 12px; font-weight: 600; color: #4A5260">Badge</div>
+<div style="padding: 10px 14px; background: #F4F5F7; font-size: 12px; font-weight: 600; color: #4A5260">Means · example from the data</div>
+<div style="padding: 10px 14px; background: #F4F5F7; font-size: 12px; font-weight: 600; color: #4A5260">Push?</div>
+<div style="padding: 10px 14px; background: #F4F5F7; font-size: 12px; font-weight: 600; color: #4A5260">Response (TBC)</div>
+
+<div style="padding: 14px; border-top: 1px solid #EEF0F3"><span style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 6px; background: #B42318; color: #FFFFFF; font-size: 13px; font-weight: 700; letter-spacing: 0.5px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"></path><path d="M12 8v5"></path><path d="M12 16.5v.01"></path></svg>CRITICAL</span></div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">Act now: ammonia at alarm level, receiver empty in production, compressor trip with no backup · <span style="color: #4A5260">Plant A receiver at 0%, Jun 9</span></div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">SMS + call</div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">Now, repeats until acknowledged</div>
+
+<div style="padding: 14px; border-top: 1px solid #EEF0F3"><span style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 6px; background: #FFFFFF; border: 1.5px solid #C2410C; color: #9A3A00; font-size: 13px; font-weight: 700; letter-spacing: 0.5px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20z"></path><path d="M12 10v4"></path><path d="M12 17.5v.01"></path></svg>ATTENTION</span></div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">Today, this shift: a cold room above 41°F for 2+ hours in a row (hourly data cannot measure 30 minutes), or several rooms off at once · <span style="color: #4A5260">UC-5 to UC-8 at 52–55°F, Jun 9</span></div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">SMS, Slack, email</div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">Acknowledge within 1 hour</div>
+
+<div style="padding: 14px; border-top: 1px solid #EEF0F3"><span style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 6px; background: #FFF7D6; color: #7A5300; font-size: 13px; font-weight: 700; letter-spacing: 0.5px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5"></path><path d="M12 16v.01"></path></svg>WATCH</span></div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">Keep an eye on it: a sensor far outside its expected range, or a slow fault building over days · <span style="color: #4A5260">UF-3/UF-4 spike at 2:45 a.m., growing from 24°F to 49°F</span></div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">Digest only</div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">Same shift or next business day</div>
+
+<div style="padding: 14px; border-top: 1px solid #EEF0F3"><span style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 6px; background: #EEF0F3; color: #4A5260; font-size: 13px; font-weight: 700; letter-spacing: 0.5px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h10"></path></svg>STANDING</span></div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">Known ongoing issue: the sensor alerted on 5 of its previous 7 days with data. Sent again only if it clearly gets worse · <span style="color: #4A5260">UC-3/4 Pre-Weigh above 41°F most days</span></div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">Digest only</div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">Listed in the daily review</div>
+
+<div style="padding: 14px; border-top: 1px solid #EEF0F3"><span style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 6px; background: #E6F4EA; color: #0B6B3A; font-size: 13px; font-weight: 700; letter-spacing: 0.5px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 3 3 5-6"></path></svg>HEALTHY</span></div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">Nothing notifies: inside the expected range for the hour and below every limit</div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">No</div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">None</div>
+
+<div style="padding: 14px; border-top: 1px solid #EEF0F3"><span style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 6px; background: #EEF0F3; color: #4A5260; font-size: 13px; font-weight: 700; letter-spacing: 0.5px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M10 21h4"></path><path d="M3 3l18 18"></path></svg>EXPLAINED</span></div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">Known cause: scheduled washdown, a temperature-controlled delivery, planned controller work · <span style="color: #4A5260">UC-7 Ready To Eat during the 1–5 a.m. washdown (Tue–Sat)</span></div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">Never</div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">Shown with its reason</div>
+
+<div style="padding: 14px; border-top: 1px solid #EEF0F3"><span style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 6px; background: #FFFFFF; border: 1.5px dashed #5B34B5; color: #5B34B5; font-size: 13px; font-weight: 700; letter-spacing: 0.5px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"></path></svg>DATA ISSUE</span></div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">Missing or invalid data, so the system cannot see this point · <span style="color: #4A5260">Plant A zeros after 2 p.m., Sep 15</span></div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">Digest only</div>
+<div style="padding: 14px; border-top: 1px solid #EEF0F3">Fix the feed or sensor</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #4A5260; letter-spacing: 0.5px">FLAG CHIPS · ON ROWS AND CHART GAPS</h2>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<span style="display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid #5B34B5; color: #5B34B5; font-size: 13px; font-weight: 600">Sensor offline</span>
+<span style="display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid #5B34B5; color: #5B34B5; font-size: 13px; font-weight: 600">Data missing</span>
+<span style="display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid #5B34B5; color: #5B34B5; font-size: 13px; font-weight: 600">Stuck value</span>
+<span style="display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid #5B34B5; color: #5B34B5; font-size: 13px; font-weight: 600">Out of range</span>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; font-size: 13px; color: #4A5260">
+<div><strong style="color: #141820">Critical vs Attention.</strong> Critical is a solid fill; Attention is outlined. The difference survives greyscale and red/orange colour blindness.</div>
+<div><strong style="color: #141820">Contrast.</strong> All badge text is a dark shade on a light tint or white on red, at 4.5:1 or better (WCAG AA).</div>
+<div><strong style="color: #141820">Shape.</strong> Each state has its own icon: octagon, triangle, circle, list, check, crossed bell, broken signal.</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":880,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -46,7 +46,7 @@ def rolling_profile(m: pd.DataFrame) -> pd.DataFrame:
     use = m["usable"].to_numpy()
     for (_, _, _, daytype), idx in m.groupby(KEYS, sort=False).indices.items():
         n = cfg.ROLL_WEEKENDS if daytype == "weekend" else cfg.ROLL_WEEKDAYS
-        buf, rejected = deque(maxlen=n), 0
+        buf, pending = deque(maxlen=n), []
         floor = cfg.SPREAD_FLOOR.get(m.at[idx[0], "unit"], 0.5)
         # Compressor readings switch between running and idle (lead/lag swaps, E19 type), so gating
         # would reject normal idle hours. They learn from every usable hour instead.
@@ -58,11 +58,15 @@ def rolling_profile(m: pd.DataFrame) -> pd.DataFrame:
                 med[i], mad[i] = c, np.median(np.abs(w - c))
             if not use[i]:
                 continue
-            # Do not learn from anomalous hours, unless the change has lasted REBASE_AFTER days.
-            if not gate or np.isnan(med[i]) or abs(vals[i] - med[i]) / max(1.4826 * mad[i], floor) <= cfg.Z_CUT or rejected >= cfg.REBASE_AFTER:
-                buf.append(vals[i]); rejected = 0
+            # Do not learn from anomalous hours, unless the change has lasted REBASE_AFTER days in a row: then learn all
+            # of those days at once (v3.3 candidate). v3.2 added only the latest day and started counting again, so the
+            # median needed about 16 weeks, not 7 days, to follow a lasting change (e.g. a summer weekend engine room).
+            if not gate or np.isnan(med[i]) or abs(vals[i] - med[i]) / max(1.4826 * mad[i], floor) <= cfg.Z_CUT:
+                buf.append(vals[i]); pending = []
             else:
-                rejected += 1
+                pending.append(vals[i])
+                if len(pending) >= cfg.REBASE_AFTER:
+                    buf.extend(pending); pending = []
     m["roll_med"], m["roll_sig"] = med, np.maximum(1.4826 * mad, _floor(m["unit"]))
     return m
 

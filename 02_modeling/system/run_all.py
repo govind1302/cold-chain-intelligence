@@ -6,6 +6,7 @@ STEPS = ["data_prep.py", "expected.py", "step1_finalize.py", "detect.py",
          "short_excursions.py",                                  # Phase 4b: 15-minute dips and spikes (information)
          "compressor_health.py",                                 # v3.2: compressor-aware slow faults (Phase 3 model 1)
          "score.py", "forecast.py", "export_days.py",            # forecast: 24/48/72 h P10-P90 (Phase 3 model 2)
+         "export_dashboard_feed.py",                             # data file of the Cold Chain Monitor design prototype
          "review_check.py", "review_writer.py",                  # Phase 4: real-June check and the 6 rebuilt reviews
          "scorecard.py", "freeze_check.py"]                     # last: confirm the detection rules are still frozen
 for s in STEPS:

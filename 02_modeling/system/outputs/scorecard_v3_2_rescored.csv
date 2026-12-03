@@ -1,0 +1,120 @@
+metric,value,note
+events_caught,17/17,
+targets_met,17/17,
+E01_first_alert,2026-06-09,days after start 0; level Critical
+E02_first_alert,2026-06-09,days after start 0; level Critical
+E03_first_alert,2026-06-01,days after start 0; level Critical
+E04_first_alert,2026-09-16,days after start 9; level Watch
+E05_first_alert,2026-06-30,days after start 0; level Attention
+E06_first_alert,2026-08-08,days after start -1; level Attention
+E09_first_alert,2026-07-07,days after start 1; level Attention
+E10_first_alert,2026-08-19,days after start 18; level Attention
+E11_first_alert,2026-04-01,days after start 0; level Attention
+E14_first_alert,2026-08-19,days after start 0; level Critical
+E16_first_alert,2026-07-17,days after start 9; level Watch
+E17_first_alert,2026-09-14,days after start 0; level Watch
+E18_first_alert,2026-08-03,days after start -46; level Watch
+E20_first_alert,2026-08-29,days after start 0; level Attention
+E23_first_alert,2026-06-25,days after start 0; level Attention
+E24_first_alert,2026-06-02,days after start 1; level Attention
+E25_first_alert,2026-09-08,days after start 38; level Watch
+should_not_wrong_alerts_total,0,8 cases
+E07_wrong_alerts,0,
+E08_wrong_alerts,0,
+E12_wrong_alerts,0,
+E13_wrong_alerts,0,
+E15_wrong_alerts,0,
+E19_wrong_alerts,0,
+E21_wrong_alerts,0,
+E22_wrong_alerts,0,
+false_alerts_per_week_A,1.4,18 alerts Jul-Sep
+false_alerts_june_real_A,8,
+false_alerts_per_week_B,0.4,5 alerts Jul-Sep
+false_alerts_june_real_B,10,
+false_alerts_per_week_C,1.2,16 alerts Jul-Sep
+false_alerts_june_real_C,6,
+false_alerts_june_real_total,24,
+strict_events_caught,17/17,only notifying alerts; whole-plant events need the event's sensor
+strict_targets_met,17/17,
+strict_E01_first_alert,2026-06-09,days after start 0; level Critical
+strict_E02_first_alert,2026-06-09,days after start 0; level Critical
+strict_E03_first_alert,2026-06-01,days after start 0; level Critical
+strict_E04_first_alert,2026-09-16,days after start 9; level Watch
+strict_E05_first_alert,2026-06-30,days after start 0; level Attention
+strict_E06_first_alert,2026-08-08,days after start -1; level Attention
+strict_E09_first_alert,2026-07-07,days after start 1; level Attention
+strict_E10_first_alert,2026-08-19,days after start 18; level Attention
+strict_E11_first_alert,2026-04-01,days after start 0; level Attention
+strict_E14_first_alert,2026-08-19,days after start 0; level Critical
+strict_E16_first_alert,2026-07-17,days after start 9; level Watch
+strict_E17_first_alert,2026-09-14,days after start 0; level Watch
+strict_E18_first_alert,2026-08-03,days after start -46; level Watch
+strict_E20_first_alert,2026-08-29,days after start 0; level Attention
+strict_E23_first_alert,2026-06-25,days after start 0; level Attention
+strict_E24_first_alert,2026-06-02,days after start 1; level Attention
+strict_E25_first_alert,2026-09-08,days after start 38; level Watch
+strict_false_alerts_per_week_A,1.4,18 alerts Jul-Sep
+strict_false_alerts_june_real_A,9,
+strict_false_alerts_per_week_B,0.4,5 alerts Jul-Sep
+strict_false_alerts_june_real_B,10,
+strict_false_alerts_per_week_C,1.2,16 alerts Jul-Sep
+strict_false_alerts_june_real_C,6,
+strict_false_alerts_june_real_total,25,
+ops_exceptions_per_week_A,1.5,20 grouped receipt/dock alerts Jul-Sep
+total_alerts_per_week_A,4.6,"60 notifying alerts Jul-Sep, all families"
+ops_exceptions_per_week_B,3.3,44 grouped receipt/dock alerts Jul-Sep
+total_alerts_per_week_B,4.3,"56 notifying alerts Jul-Sep, all families"
+ops_exceptions_per_week_C,0.8,10 grouped receipt/dock alerts Jul-Sep
+total_alerts_per_week_C,2.3,"30 notifying alerts Jul-Sep, all families"
+forecast_24h_test_baselines_vs_rolling_normal_pct,21.24,"MAE rolling normal 1.83, forecast 1.44; 129756 hours"
+forecast_24h_test_baselines_coverage_pct,81.24,before calibration 77.0% (target 80%)
+forecast_24h_test_baselines_vs_copy_last_day_pct,39.33,MAE copy the last day 2.38
+forecast_48h_test_baselines_vs_rolling_normal_pct,17.8,"MAE rolling normal 1.85, forecast 1.52; 129078 hours"
+forecast_48h_test_baselines_coverage_pct,81.27,before calibration 75.5% (target 80%)
+forecast_48h_test_baselines_vs_copy_last_day_pct,51.21,MAE copy the last day 3.12
+forecast_72h_test_baselines_vs_rolling_normal_pct,20.52,"MAE rolling normal 1.83, forecast 1.46; 127926 hours"
+forecast_72h_test_baselines_coverage_pct,81.11,before calibration 74.2% (target 80%)
+forecast_72h_test_baselines_vs_copy_last_day_pct,54.24,MAE copy the last day 3.18
+forecast_24h_validate_baselines_vs_rolling_normal_pct,-12.62,"MAE rolling normal 3.54, forecast 3.98; 3168 hours"
+forecast_24h_validate_baselines_coverage_pct,49.81,before calibration 49.2% (target 80%)
+forecast_24h_validate_baselines_vs_copy_last_day_pct,9.96,MAE copy the last day 4.42
+forecast_48h_validate_baselines_vs_rolling_normal_pct,-7.93,"MAE rolling normal 3.54, forecast 3.82; 4704 hours"
+forecast_48h_validate_baselines_coverage_pct,46.53,before calibration 45.0% (target 80%)
+forecast_48h_validate_baselines_vs_copy_last_day_pct,19.74,MAE copy the last day 4.77
+forecast_72h_validate_baselines_vs_rolling_normal_pct,-8.56,"MAE rolling normal 3.55, forecast 3.85; 4704 hours"
+forecast_72h_validate_baselines_coverage_pct,44.45,before calibration 44.1% (target 80%)
+forecast_72h_validate_baselines_vs_copy_last_day_pct,4.1,MAE copy the last day 4.02
+forecast_24h_test_all_vs_rolling_normal_pct,18.82,"MAE rolling normal 1.86, forecast 1.51; 142266 hours"
+forecast_24h_test_all_coverage_pct,81.47,before calibration 76.5% (target 80%)
+forecast_48h_test_all_vs_rolling_normal_pct,15.78,"MAE rolling normal 1.87, forecast 1.58; 142266 hours"
+forecast_48h_test_all_coverage_pct,81.64,before calibration 75.2% (target 80%)
+forecast_72h_test_all_vs_rolling_normal_pct,18.45,"MAE rolling normal 1.88, forecast 1.53; 142266 hours"
+forecast_72h_test_all_coverage_pct,81.58,before calibration 74.1% (target 80%)
+forecast_24h_validate_all_vs_rolling_normal_pct,-3.48,"MAE rolling normal 3.79, forecast 3.92; 11664 hours"
+forecast_24h_validate_all_coverage_pct,55.33,before calibration 49.0% (target 80%)
+forecast_48h_validate_all_vs_rolling_normal_pct,-3.81,"MAE rolling normal 3.80, forecast 3.94; 11664 hours"
+forecast_48h_validate_all_coverage_pct,52.67,before calibration 45.9% (target 80%)
+forecast_72h_validate_all_vs_rolling_normal_pct,0.25,"MAE rolling normal 3.80, forecast 3.79; 11664 hours"
+forecast_72h_validate_all_coverage_pct,55.1,before calibration 48.3% (target 80%)
+alerts_A4_growing_leak,5,"ammonia; 1 new; A 5, B 0, C 0"
+alerts_A5_possible_loss,5,"ammonia; 1 new; A 5, B 0, C 0"
+alerts_A6_calibration_overdue,1,"ammonia; 1 new; A 0, B 1, C 0"
+alerts_comp_health,5,"controller; 3 new; A 0, B 5, C 0"
+alerts_comp_trip,2,"controller; 2 new; A 0, B 2, C 0"
+alerts_drift,10,"controller; 10 new; A 5, B 0, C 5"
+alerts_food_safety,505,"controller; 34 new; A 497, B 0, C 8"
+alerts_peak_rising,7,"controller; 7 new; A 6, B 0, C 1"
+alerts_peak_trend,7,"controller; 7 new; A 6, B 0, C 1"
+alerts_plant_event,26,"controller; 20 new; A 10, B 11, C 5"
+alerts_receiver,1,"controller; 1 new; A 1, B 0, C 0"
+alerts_sudden,189,"controller; 87 new; A 86, B 53, C 50"
+alerts_dock_door_open_long,81,"operations; 61 new; A 44, B 22, C 15"
+alerts_dock_door_repeated,1,"operations; 1 new; A 1, B 0, C 0"
+alerts_receipt_temp_out_of_spec,36,"operations; 36 new; A 2, B 34, C 0"
+alerts_setpoint_offset,5,"setpoint; 5 new; A 2, B 3, C 0"
+review_items_agreed,76/98,"50 with an alert, 16 as standing item or notice, 10 as information in the review"
+review_items_missed_by_us,22,
+our_review_day_alerts_agreed,34/36,notifying alerts on the 6 review days
+our_review_day_alerts_extra,2,
+review_plant_status_same,7/18,
+data_health_notices_report_missing,43,not alerts
