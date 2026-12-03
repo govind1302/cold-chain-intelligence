@@ -37,3 +37,10 @@ Upload the contents of `dist/` as they are, keeping `data/` next to the pages.
 Built and tested in headless Chromium: every page loads its data with no console errors; date change, plant and category
 tabs, heat-map hover, sensor history, alert filters and selection, and typing in the Notifications forms work; no page
 scrolls sideways at phone width (390 px).
+
+## Hosting on Contextual (feed served from GitHub)
+Contextual's flow save limit (HTTP 413) does not allow the 6 MB feed inside a flow. The feed is therefore committed at
+`feed/dashboard_feed.json` and the flow's `GET /cold-chain/data/dashboard_feed.json` route answers with a 302 redirect to
+its raw GitHub address, pinned to a commit. The browser follows the redirect (GitHub allows cross-origin reads), so the
+pages are unchanged. This file is public: anyone can download it, and it stays in the repository history.
+To refresh the snapshot: rebuild the feed, commit it here, and point the redirect at the new commit.
