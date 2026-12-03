@@ -24,6 +24,7 @@ They are Design Component files (`.dc.html`), not standalone web pages:
   each screen's `fetch`).
 
 Opening a file in a browser from here shows the markup but no data. To try the prototype, open the canvas.
+To host it anywhere else, build the static website in [`../static_site/`](../static_site/README.md): the same screens as plain HTML pages.
 
 ## Refreshing the data
 1. Rebuild the data file from the repo: `cd 02_modeling/system && python run_all.py` (or, after a run,

@@ -152,7 +152,7 @@ button,select,input{font-family:inherit}
 <span style="color: #4A5260">{{plantName}} over the 90 days ending {{dateShort}}. Change the plant with the Plant A / B / C toggle above.</span>
 </div>
 </div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(560px, 1fr)); gap: 16px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(560px, 100%), 1fr)); gap: 16px">
 <sc-for list="{{charts}}" as="c" hint-placeholder-count="3">
 <figure style="margin: 0; display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DDE1E7">
 <figcaption style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 16px">{{c.title}}</strong><span style="font-size: 13px; color: #4A5260">{{c.sub}}</span></figcaption>
